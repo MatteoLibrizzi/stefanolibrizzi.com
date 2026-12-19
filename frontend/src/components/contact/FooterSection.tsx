@@ -1,4 +1,4 @@
-import { ArrowUpRight, Mail, Terminal } from "lucide-react";
+import { ArrowUpRight, Briefcase, Mail, Terminal } from "lucide-react";
 import type { PortfolioData } from "../../content/schema";
 
 interface FooterSectionProps {
@@ -10,16 +10,18 @@ export function FooterSection({ data }: FooterSectionProps) {
     <footer id="contact" className="pt-16 pb-14">
       <div className="mx-auto max-w-6xl px-4 sm:px-6 space-y-8">
         <div className="rounded-3xl border border-[var(--border-strong)] bg-[var(--bg-elevated)] p-8 sm:p-10 flex flex-col lg:flex-row lg:items-center justify-between gap-8">
-          <div className="space-y-3 max-w-xl">
-            <p className="font-mono-tabular text-xs uppercase tracking-[0.18em] text-amber-500">
-              04 · Collaborate & Connect
-            </p>
+          <div className="space-y-3.5 max-w-xl">
+            <div className="inline-flex items-center gap-2 rounded-full border border-emerald-500/40 bg-emerald-500/10 px-3 py-1 font-mono-tabular text-[11px] text-emerald-400">
+              <Briefcase className="h-3.5 w-3.5" />
+              <span>Seeking an Internship</span>
+            </div>
             <h2 className="text-3xl sm:text-4xl font-semibold tracking-tight">
-              Open to research, internships, and{" "}
-              <span className="font-serif-display italic font-normal text-amber-500">interesting data</span>.
+              Looking for a{" "}
+              <span className="font-serif-display italic font-normal text-amber-500">statistics or data science</span>{" "}
+              intern?
             </h2>
-            <p className="text-sm sm:text-base text-[var(--text-secondary)]">
-              Reach out to discuss statistical modeling, academic projects, or quantitative roles.
+            <p className="text-sm sm:text-base text-[var(--text-secondary)] leading-relaxed">
+              {data.internshipBanner}
             </p>
           </div>
 
@@ -53,7 +55,14 @@ export function FooterSection({ data }: FooterSectionProps) {
             © {new Date().getFullYear()} {data.ownerName} · {data.location}
           </p>
           <div className="flex flex-wrap items-center gap-4 font-mono-tabular text-[11px]">
-            <span>Edit content in src/content/portfolio.ts</span>
+            <a
+              href="https://github.com/StefanoLibrizzi"
+              target="_blank"
+              rel="noreferrer"
+              className="hover:text-[var(--text-primary)] transition-colors"
+            >
+              github.com/StefanoLibrizzi
+            </a>
             <a
               href="/api/docs"
               target="_blank"

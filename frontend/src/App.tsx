@@ -64,7 +64,10 @@ export function App() {
       <main>
         <HeroSection data={portfolio} theme={theme} />
         <StatisticalLab />
-        <ProjectsShowcase projects={portfolio.projects} />
+        <ProjectsShowcase
+          projects={portfolio.projects}
+          githubProfileUrl={portfolio.socials.find((s) => s.label === "GitHub")?.href ?? "https://github.com/StefanoLibrizzi"}
+        />
         <AcademicSection data={portfolio} />
       </main>
       <FooterSection data={portfolio} />

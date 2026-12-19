@@ -1,10 +1,9 @@
 export type ProjectCategory =
-  | "Bayesian & Inference"
-  | "Time Series & Econometrics"
-  | "Statistical Learning"
-  | "Simulation";
+  | "Multivariate Analysis"
+  | "Bayesian & Simulation"
+  | "Statistical Modeling";
 
-export type ChartMotif = "posterior" | "timeseries" | "regression" | "montecarlo";
+export type ChartMotif = "ternary" | "posterior" | "timeseries" | "regression";
 
 export interface ProjectMetric {
   label: string
@@ -19,6 +18,9 @@ export interface ProjectItem {
   year: string
   status: string
   motif: ChartMotif
+  featured?: boolean
+  imageUrl?: string
+  imageCaption?: string
   summary: string
   problem: string
   methodology: string
@@ -41,7 +43,7 @@ export interface EducationEntry {
 export interface CourseItem {
   code: string
   title: string
-  domain: "Probability" | "Inference" | "Modeling" | "Computation"
+  domain: "Multivariate" | "Inference" | "Modeling" | "Computation"
   topics: string[]
 }
 
@@ -72,6 +74,7 @@ export interface PortfolioData {
   heroLead: string
   location: string
   email: string
+  internshipBanner: string
   heroStats: HeroStat[]
   researchInterests: string[]
   projects: ProjectItem[]

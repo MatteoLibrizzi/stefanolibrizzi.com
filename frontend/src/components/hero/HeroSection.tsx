@@ -1,5 +1,5 @@
 import { motion } from "motion/react";
-import { ArrowDownRight, FlaskConical, Sparkles } from "lucide-react";
+import { ArrowDownRight, Briefcase, FlaskConical } from "lucide-react";
 import type { PortfolioData } from "../../content/schema";
 import { StochasticCanvas } from "./StochasticCanvas";
 
@@ -14,15 +14,16 @@ export function HeroSection({ data, theme }: HeroSectionProps) {
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center">
           <div className="lg:col-span-7 space-y-6">
-            <motion.div
+            <motion.a
+              href="#contact"
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.45, ease: "easeOut" }}
-              className="inline-flex items-center gap-2 rounded-full border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-3.5 py-1.5 text-xs text-[var(--text-secondary)]"
+              className="inline-flex items-center gap-2.5 rounded-full border border-emerald-500/40 bg-emerald-500/10 px-3.5 py-1.5 text-xs font-medium text-[var(--text-primary)] hover:border-emerald-500/70 transition-colors"
             >
-              <Sparkles className="h-3.5 w-3.5 text-amber-500" />
+              <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
               <span>{data.availabilityBadge}</span>
-            </motion.div>
+            </motion.a>
 
             <motion.div
               initial={{ opacity: 0, y: 18 }}
@@ -63,18 +64,28 @@ export function HeroSection({ data, theme }: HeroSectionProps) {
                 href="#projects"
                 className="inline-flex items-center gap-2 rounded-xl bg-amber-500 px-5 py-2.5 text-sm font-semibold text-slate-950 shadow-sm hover:bg-amber-400 transition-colors"
               >
-                <span>Selected Work</span>
+                <span>Featured Research</span>
                 <ArrowDownRight className="h-4 w-4" />
               </motion.a>
 
               <motion.a
                 whileHover={{ y: -2 }}
                 whileTap={{ scale: 0.98 }}
-                href="#lab"
+                href="#contact"
                 className="inline-flex items-center gap-2 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-5 py-2.5 text-sm font-medium text-[var(--text-primary)] hover:bg-[var(--bg-subtle)] transition-colors"
               >
+                <Briefcase className="h-4 w-4 text-emerald-400" />
+                <span>Internship Inquiry</span>
+              </motion.a>
+
+              <motion.a
+                whileHover={{ y: -2 }}
+                whileTap={{ scale: 0.98 }}
+                href="#lab"
+                className="inline-flex items-center gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)]/70 px-4 py-2.5 text-sm font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors"
+              >
                 <FlaskConical className="h-4 w-4 text-sky-400" />
-                <span>Try the Statistical Lab</span>
+                <span>Interactive Lab</span>
               </motion.a>
             </motion.div>
           </div>
@@ -96,9 +107,10 @@ export function HeroSection({ data, theme }: HeroSectionProps) {
           className="mt-10 grid grid-cols-1 sm:grid-cols-3 gap-4"
         >
           {data.heroStats.map((stat) => (
-            <div
+            <a
               key={stat.label}
-              className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)]/80 px-5 py-4 flex items-center justify-between gap-4"
+              href="#trajectory"
+              className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)]/80 px-5 py-4 flex items-center justify-between gap-4 hover:border-[var(--border-strong)] transition-colors"
             >
               <div>
                 <p className="text-xs text-[var(--text-muted)] uppercase tracking-wider">{stat.label}</p>
@@ -107,7 +119,7 @@ export function HeroSection({ data, theme }: HeroSectionProps) {
               <span className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-3 py-1.5 font-mono-tabular text-xs text-amber-500 shrink-0">
                 {stat.symbol}
               </span>
-            </div>
+            </a>
           ))}
         </motion.div>
       </div>

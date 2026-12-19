@@ -1,195 +1,179 @@
 import type { PortfolioData } from "./schema";
 
-// Edit this file to customize every section of the site without touching UI or animation code.
+// Edit this file to add new projects, courses, or updates without touching UI or animation code.
 export const portfolio: PortfolioData = {
   ownerName: "Stefano Librizzi",
   firstName: "Stefano",
   lastName: "Librizzi",
-  roleTagline: "Statistics · Probabilistic Modeling · Quantitative Inference",
-  availabilityBadge: "Studying Statistics · Open to Research & Internships",
-  heroHeadline: "Turning uncertainty into calibrated decisions.",
+  roleTagline: "Statistical Sciences · Multivariate Analysis · Quantitative Modeling",
+  availabilityBadge: "M.Sc. Statistics @ Università di Padova · Seeking an Internship",
+  heroHeadline: "Uncovering structure in complex empirical data.",
   heroLead:
-    "I study mathematical and applied statistics, with a focus on Bayesian inference, stochastic simulation, and interpretable predictive models. Every estimate belongs with an honest measure of its uncertainty.",
-  location: "Italy · Europe",
-  email: "hello@stefanolibrizzi.com",
+    "I am a Master's student in Statistical Sciences at Università degli Studi di Padova, following a B.Sc. at Università degli Studi di Palermo and an Erasmus exchange at Ghent University. I work with multivariate clustering, dimension reduction, and inferential modeling in R and Python, and I am looking for an internship in statistics, data science, or quantitative analytics.",
+  location: "Padua, Italy",
+  email: "stefano.librizzi@gmail.com",
+  internshipBanner:
+    "Available for a statistics, data science, or quantitative research internship across Europe. Reach out directly via email or LinkedIn.",
   heroStats: [
-    { symbol: "E[θ|y]", label: "Primary Lens", value: "Bayesian & Frequentist Inference" },
-    { symbol: "R · Py", label: "Core Stack", value: "R, Python, SQL, Stan & LaTeX" },
-    { symbol: "API v1", label: "Live Backend", value: "Serverless FastAPI Lab" },
+    { symbol: "UniPD", label: "M.Sc. (In Progress)", value: "Università degli Studi di Padova" },
+    { symbol: "UGent", label: "Erasmus Exchange", value: "Ghent University, Belgium" },
+    { symbol: "UniPA", label: "B.Sc. Graduate", value: "Università degli Studi di Palermo" },
   ],
   researchInterests: [
-    "Bayesian Hierarchical Modeling",
-    "Causal Inference & Experimental Design",
-    "Volatility & State-Space Time Series",
-    "Monte Carlo & Bootstrap Resampling",
-    "High-Dimensional Regularization",
+    "Cluster & Multivariate Analysis",
+    "Correspondence Analysis",
+    "Confounding & Stratified Inference",
+    "Compositional Data",
+    "Reproducible Statistical Reporting",
+    "Applied Data Science",
   ],
   projects: [
     {
-      id: "hierarchical-bayesian-pooling",
-      title: "Hierarchical Partial Pooling Across Sparse Cohorts",
-      subtitle: "Shrinkage estimation under unbalanced sample sizes",
-      category: "Bayesian & Inference",
+      id: "structural-profiles-in-powerlifting",
+      title: "Structural Profiles in Powerlifting: A Statistical Analysis",
+      subtitle: "Compositional K-Means clustering, Correspondence Analysis, and confounding control on OpenIPF data",
+      category: "Multivariate Analysis",
+      year: "2025",
+      status: "Published Study & R Markdown Report",
+      motif: "ternary",
+      featured: true,
+      imageUrl: "/projects/powerlifting-ternary.png",
+      imageCaption: "Ternary simplex distribution of IPF athletes across Bench (% BP), Deadlift (% DL), and Squat (% SQ) shares.",
+      summary:
+        "Analyzed national-federation IPF competition records from the OpenPowerlifting dataset (2021-2025) to segment competitive lifters into structural archetypes based on each lift's share of total weight lifted rather than absolute strength.",
+      problem:
+        "Comparing raw totals across body-weight and sex categories obscures biomechanical and training specialization, while aggregate performance scores can hide demographic confounding.",
+      methodology:
+        "Deduplicated post-2020 raw SBD athletes to peak Goodlift performances, transformed Squat, Bench Press, and Deadlift into compositional percentages (medians: 35.6% SQ, 22.3% BP, 42.0% DL), segmented standardized shares via K-Means (K = 3, combining Elbow WSS diagnostics with sport structure) in ggtern ternary space, mapped national specialization across 37 countries (90% coverage) using Chi-squared testing and FactoMineR Correspondence Analysis, and tested Goodlift differences via one-way ANOVA followed by sex-stratified density decomposition.",
+      outcome:
+        "Identified three distinct structural clusters (Squatters, Benchers, Deadlifters), uncovered strong geographical schools (Central/Northern Europe & Russia toward Benchers, Latin America toward Deadlifters, UK/Netherlands/New Zealand toward Squatters), and proved that the Bencher cluster's higher unadjusted Goodlift score (ANOVA p < 2e-16) is a confounding artifact of >90% male cluster membership. Controlling for sex equalizes Squatters and Benchers while Deadlifters score lower in both groups.",
+      metrics: [
+        { label: "Archetypes (K-Means)", value: "3 (Sq · Bp · Dl)" },
+        { label: "CA Coverage", value: "37 Countries (90%)" },
+        { label: "Confounder Uncovered", value: ">90% Male in Bp" },
+      ],
+      tools: ["R", "R Markdown", "data.table", "dplyr", "ggplot2", "ggtern", "FactoMineR", "factoextra", "ANOVA"],
+      repoUrl: "https://github.com/StefanoLibrizzi/Structural-Profiles-in-Powerlifting",
+      reportUrl:
+        "https://github.com/StefanoLibrizzi/Structural-Profiles-in-Powerlifting/blob/main/Structural_Profiles_in_Powerlifting.pdf",
+    },
+    {
+      id: "interactive-statistical-lab",
+      title: "Interactive Statistical Simulation Lab & FastAPI Service",
+      subtitle: "Browser-based sampling distributions paired with a serverless Python inference API",
+      category: "Bayesian & Simulation",
       year: "2026",
-      status: "Sample Project · Editable",
+      status: "Live on This Site",
       motif: "posterior",
       summary:
-        "Built a multilevel Beta-Binomial and Normal-Normal model comparing no-pooling MLEs against empirical and full Bayesian shrinkage on small-sample regional cohorts.",
+        "Full-stack quantitative playground powering this portfolio: pairs a 60fps Central Limit Theorem resampling visualizer in TypeScript with a Python 3.12 FastAPI Lambda backend computing conjugate Beta-Binomial posteriors and non-parametric bootstrap intervals.",
       problem:
-        "Independent maximum-likelihood estimates swing wildly in low-count strata, causing false rankings when sample sizes vary by two orders of magnitude.",
+        "Static notebooks show fixed parameter snapshots, making it harder to build geometric intuition for sample-size convergence, prior sensitivity, and credible intervals.",
       methodology:
-        "Specified hyperpriors over group-level location and scale, sampled the joint posterior via Hamiltonian Monte Carlo, and audited calibration with posterior predictive checks and Pareto-k diagnostics.",
+        "Implemented exact log-gamma Beta density evaluation and Monte Carlo posterior comparison endpoints in FastAPI (/api/v1/stats/bayesian-ab and /api/v1/stats/bootstrap) behind CloudFront and HTTP API Gateway, alongside client-side distribution samplers.",
       outcome:
-        "Reduced out-of-sample Brier score by 24% on held-out small strata while preserving 94.6% empirical coverage on nominal 95% credible intervals.",
+        "Provides a live sandbox where visitors can test posterior lift probabilities and limit theorems directly in the browser, and serves as an extensible API foundation for future statistical models.",
       metrics: [
-        { label: "Brier Reduction", value: "-24.0%" },
-        { label: "95% CI Coverage", value: "94.6%" },
-        { label: "Effective Sample ESS", value: "> 2,800" },
+        { label: "Backend Runtime", value: "Python 3.12 · FastAPI" },
+        { label: "Monte Carlo Grid", value: "12,000 draws / call" },
+        { label: "OpenAPI Docs", value: "Live at /api/docs" },
       ],
-      tools: ["Python", "PyMC / Stan", "ArviZ", "MCMC"],
-      repoUrl: "https://github.com",
-    },
-    {
-      id: "regime-switching-volatility",
-      title: "Regime-Switching GARCH & Macro Volatility Forecasting",
-      subtitle: "Capturing structural breaks and fat-tailed return innovations",
-      category: "Time Series & Econometrics",
-      year: "2026",
-      status: "Sample Project · Editable",
-      motif: "timeseries",
-      summary:
-        "Modeled heavy-tailed financial and macroeconomic series with Student-t GARCH(1,1) and two-state Markov switching to separate calm drift from high-volatility shocks.",
-      problem:
-        "Single-regime Gaussian ARMA baselines underestimate tail quantiles during macro announcements and clustering episodes.",
-      methodology:
-        "Estimated filtered state probabilities via Hamilton's filter, compared Student-t degrees of freedom by AIC/BIC, and evaluated rolling 1-step and 5-step Value-at-Risk exceedances with Kupiec's likelihood-ratio test.",
-      outcome:
-        "Cut 99% VaR violation clustering during stress windows and improved out-of-sample log predictive density by 0.19 nats per step over single-regime GARCH.",
-      metrics: [
-        { label: "Log-Score Gain", value: "+0.19 nats" },
-        { label: "Tail Innovation", value: "Student-t (ν=5.4)" },
-        { label: "Kupiec p-value", value: "0.61 (Calibrated)" },
-      ],
-      tools: ["R", "rugarch", "State-Space", "Maximum Likelihood"],
-      repoUrl: "https://github.com",
-    },
-    {
-      id: "penalized-glm-credit-calibration",
-      title: "Calibrated Penalized GLMs & Conformal Prediction Intervals",
-      subtitle: "Distribution-free uncertainty around tabular risk predictions",
-      category: "Statistical Learning",
-      year: "2025",
-      status: "Sample Project · Editable",
-      motif: "regression",
-      summary:
-        "Paired Elastic-Net generalized linear models and gradient-boosted trees with split conformal prediction to guarantee finite-sample coverage without parametric residual assumptions.",
-      problem:
-        "Point predictions hide heteroskedastic variance across feature subgroups, leaving downstream decision thresholds blind to local uncertainty.",
-      methodology:
-        "Cross-validated L1/L2 mixing ratios via nested 10-fold CV, evaluated isotonic vs Platt probability calibration, and constructed locally weighted conformal intervals scaled by quantile regression residuals.",
-      outcome:
-        "Delivered 95.2% marginal coverage and narrowed interval width by 18% relative to homoskedastic conformal baselines.",
-      metrics: [
-        { label: "ROC-AUC", value: "0.864" },
-        { label: "Empirical Coverage", value: "95.2%" },
-        { label: "Interval Width", value: "-18.1%" },
-      ],
-      tools: ["Python", "scikit-learn", "GLM", "Conformal Prediction"],
-      repoUrl: "https://github.com",
-    },
-    {
-      id: "variance-reduction-monte-carlo",
-      title: "Variance-Reduced Monte Carlo & Importance Sampling",
-      subtitle: "Estimating rare-event tail probabilities with control variates",
-      category: "Simulation",
-      year: "2025",
-      status: "Sample Project · Editable",
-      motif: "montecarlo",
-      summary:
-        "Benchmarked naive Monte Carlo against antithetic variates, stratified Latin hypercube sampling, and exponential tilting for rare tail-event estimation.",
-      problem:
-        "Standard crude Monte Carlo requires prohibitive sample budgets when target exceedance probabilities fall below 10^-4.",
-      methodology:
-        "Derived optimal exponential twisting parameters via saddlepoint approximation and verified estimator unbiasedness and asymptotic variance ratios across 500 independent replications.",
-      outcome:
-        "Achieved a 140x variance reduction factor at p = 10^-4, matching million-draw crude precision in under 8,000 tilted draws.",
-      metrics: [
-        { label: "Variance Reduction", value: "142x" },
-        { label: "Target Tail", value: "P(X > τ) ≈ 10⁻⁴" },
-        { label: "Compute Speedup", value: "98x faster" },
-      ],
-      tools: ["Python", "R", "Importance Sampling", "Asymptotics"],
-      repoUrl: "https://github.com",
+      tools: ["Python", "FastAPI", "TypeScript", "React", "Monte Carlo", "Bootstrap"],
+      repoUrl: "https://github.com/MatteoLibrizzi/stefanolibrizzi.com",
+      reportUrl: "/api/docs",
     },
   ],
   education: [
     {
-      degree: "B.Sc. in Statistics & Quantitative Methods (Placeholder)",
-      institution: "University Department of Statistical Sciences",
-      location: "Italy",
-      period: "2024 - Present",
-      focus: "Probability theory, parametric and non-parametric inference, linear models, and computational statistics.",
+      degree: "M.Sc. in Statistical Sciences",
+      institution: "Università degli Studi di Padova",
+      location: "Padua, Italy",
+      period: "In Progress",
+      focus:
+        "Graduate training in advanced statistical modeling, multivariate data analysis, statistical learning, and computational inference.",
       highlights: [
-        "Update your university name, degree track, and expected graduation year in src/content/portfolio.ts.",
-        "Add thesis topic, research group, academic honors, or exchange semester details here.",
+        "Developing empirical statistical analyses and reproducible research pipelines in R and Python.",
+        "Actively seeking an internship to apply statistical modeling and data analysis to real-world problems.",
+      ],
+    },
+    {
+      degree: "Erasmus+ Mobility Programme",
+      institution: "Ghent University (Universiteit Gent)",
+      location: "Ghent, Belgium",
+      period: "Erasmus Exchange",
+      focus:
+        "International exchange in quantitative methods, applied statistics, and collaborative empirical coursework conducted in English.",
+      highlights: [
+        "Broadened statistical training within one of Europe's leading quantitative research universities.",
+      ],
+    },
+    {
+      degree: "B.Sc. in Statistics",
+      institution: "Università degli Studi di Palermo",
+      location: "Palermo, Italy",
+      period: "Completed",
+      focus:
+        "Undergraduate foundation in probability theory, mathematical statistics, linear models, exploratory data analysis, and R programming.",
+      highlights: [
+        "Built rigorous grounding in parametric and non-parametric inference, experimental analysis, and statistical computing.",
       ],
     },
   ],
   coursework: [
     {
-      code: "STAT 201",
-      title: "Measure-Inspired Probability & Stochastic Processes",
-      domain: "Probability",
-      topics: ["Limit Theorems", "Martingales", "Markov Chains", "Poisson Processes"],
+      code: "MULTIVAR",
+      title: "Multivariate Data Analysis & Unsupervised Learning",
+      domain: "Multivariate",
+      topics: ["K-Means & Hierarchical Clustering", "PCA", "Correspondence Analysis", "Compositional Plots"],
     },
     {
-      code: "STAT 204",
-      title: "Mathematical Statistics & Asymptotic Inference",
+      code: "INFERENCE",
+      title: "Statistical Inference & Hypothesis Testing",
       domain: "Inference",
-      topics: ["Likelihood Theory", "Cramer-Rao Bound", "UMP Tests", "Bootstrap"],
+      topics: ["Likelihood Theory", "ANOVA & Linear Contrasts", "Chi-Squared Tests", "Confounding Control"],
     },
     {
-      code: "STAT 302",
+      code: "MODELS",
       title: "Linear & Generalized Linear Models",
       domain: "Modeling",
-      topics: ["Gauss-Markov", "Logistic & Poisson GLM", "Mixed Effects", "Diagnostics"],
+      topics: ["Multiple Regression", "Logistic & Poisson GLM", "Model Diagnostics", "Stratified Analysis"],
     },
     {
-      code: "STAT 310",
-      title: "Bayesian Data Analysis & Computational Sampling",
+      code: "PROB",
+      title: "Probability Theory & Stochastic Foundations",
+      domain: "Inference",
+      topics: ["Limit Theorems", "Multivariate Distributions", "Conditional Expectation", "Asymptotics"],
+    },
+    {
+      code: "STAT-COMP",
+      title: "Statistical Computing & Reproducible Reporting",
       domain: "Computation",
-      topics: ["Conjugate Families", "Gibbs & HMC", "Hierarchical Priors", "LOO-CV"],
+      topics: ["R & RStudio", "R Markdown & Knitr", "High-Volume data.table", "Simulation"],
     },
     {
-      code: "ECON 315",
-      title: "Time Series Econometrics",
+      code: "STAT-LEARN",
+      title: "Statistical Learning & Predictive Modeling",
       domain: "Modeling",
-      topics: ["ARIMA", "Cointegration", "GARCH Volatility", "Kalman Filtering"],
-    },
-    {
-      code: "STAT 322",
-      title: "Statistical Machine Learning",
-      domain: "Computation",
-      topics: ["Lasso & Ridge", "Kernel Methods", "Tree Ensembles", "Cross-Validation"],
+      topics: ["Cross-Validation", "Regularization", "Classification", "Resampling & Bootstrap"],
     },
   ],
   skills: [
     {
-      label: "Statistical Computing",
-      items: ["R (tidyverse, data.table, lme4)", "Python (NumPy, SciPy, statsmodels)", "Stan & PyMC", "MATLAB"],
+      label: "R Ecosystem (Primary)",
+      items: ["R & R Markdown", "dplyr & tidyr", "data.table", "ggplot2, ggtern & patchwork", "FactoMineR & factoextra", "cluster"],
     },
     {
-      label: "Methods & Theory",
-      items: ["Bayesian Inference", "Hypothesis Testing & A/B Design", "GLM & Mixed Models", "Time Series & Forecasting"],
+      label: "Statistical Methods",
+      items: ["Cluster Analysis (K-Means)", "Correspondence Analysis", "ANOVA & Contingency Tables", "Confounding & Stratification", "Regression & GLM"],
     },
     {
-      label: "Engineering & Reproducibility",
-      items: ["FastAPI & REST APIs", "SQL & DuckDB", "Git & GitHub Actions", "LaTeX & Quarto"],
+      label: "Programming & Tools",
+      items: ["Python", "SQL", "Git & GitHub", "LaTeX", "Plotly"],
     },
   ],
   socials: [
-    { label: "GitHub", href: "https://github.com", handle: "@stefanolibrizzi" },
-    { label: "LinkedIn", href: "https://linkedin.com", handle: "in/stefano-librizzi" },
-    { label: "Email", href: "mailto:hello@stefanolibrizzi.com", handle: "hello@stefanolibrizzi.com" },
+    { label: "GitHub", href: "https://github.com/StefanoLibrizzi", handle: "@StefanoLibrizzi" },
+    { label: "LinkedIn", href: "https://www.linkedin.com/in/stefanolibrizzi", handle: "in/stefanolibrizzi" },
+    { label: "Email", href: "mailto:stefano.librizzi@gmail.com", handle: "stefano.librizzi@gmail.com" },
   ],
 };

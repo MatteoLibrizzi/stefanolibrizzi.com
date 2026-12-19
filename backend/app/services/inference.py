@@ -63,15 +63,15 @@ def evaluate_bayesian_ab(req: BayesianABRequest) -> BayesianABResponse:
     sorted_b = sorted(draws_b)
     sorted_diffs = sorted(diffs)
 
-    # Focus the plotted x-axis around the active posterior support while keeping prior context visible.
-    grid_min = max(0.001, min(sorted_a[0], sorted_b[0]) * 0.55)
-    grid_max = min(0.999, max(sorted_a[-1], sorted_b[-1]) * 1.25 + 0.03)
-    if grid_max - grid_min < 0.08:
-        center = 0.5 * (grid_min + grid_max)
-        grid_min = max(0.001, center - 0.05)
-        grid_max = min(0.999, center + 0.05)
+    # Center the density grid around the active posterior range so extreme rates near 0 or 1 stay smooth.
+    raw_low = min(sorted_a[0], sorted_b[0])
+    raw_high = max(sorted_a[-1], sorted_b[-1])
+    span = max(0.015, raw_high - raw_low)
+    pad = max(0.015, span * 0.35)
+    grid_min = max(0.0005, raw_low - pad)
+    grid_max = min(0.9995, raw_high + pad)
 
-    steps = 120
+    steps = 160
     step_size = (grid_max - grid_min) / (steps - 1)
     density_grid = [
         DensityPoint(

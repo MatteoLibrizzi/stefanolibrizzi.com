@@ -28,21 +28,25 @@ export function BayesianApiLab() {
   const [showContract, setShowContract] = useState<boolean>(false);
 
   useEffect(() => {
-    let cancelled = false;
+    const abortController = new AbortController();
     const timer = window.setTimeout(async () => {
       setLoading(true);
-      const outcome = await runBayesianAB(params);
-      if (!cancelled) {
-        setResult(outcome.data);
-        setSource(outcome.source);
-        setLatencyMs(outcome.durationMs);
-        setLoading(false);
+      try {
+        const outcome = await runBayesianAB(params, abortController.signal);
+        if (!abortController.signal.aborted) {
+          setResult(outcome.data);
+          setSource(outcome.source);
+          setLatencyMs(outcome.durationMs);
+          setLoading(false);
+        }
+      } catch {
+        // Superseded in-flight requests are aborted intentionally on rapid slider moves.
       }
-    }, 180);
+    }, 140);
 
     return () => {
-      cancelled = true;
       window.clearTimeout(timer);
+      abortController.abort();
     };
   }, [params]);
 
@@ -51,8 +55,14 @@ export function BayesianApiLab() {
       const next = { ...prev, ...patch };
       next.successes_a = Math.min(next.successes_a, next.trials_a);
       next.successes_b = Math.min(next.successes_b, next.trials_b);
+      setResult(evaluateLocalBayesianAB(next));
       return next;
     });
+  };
+
+  const applyPreset = (presetParams: BayesianABRequest) => {
+    setParams(presetParams);
+    setResult(evaluateLocalBayesianAB(presetParams));
   };
 
   const grid = result.density_grid;
@@ -90,8 +100,8 @@ export function BayesianApiLab() {
             <button
               key={preset.label}
               type="button"
-              onClick={() => setParams(preset.params)}
-              className={`min-h-10 rounded-xl border px-3 py-1.5 text-xs font-medium cursor-pointer transition-colors ${
+              onClick={() => applyPreset(preset.params)}
+              className={`min-h-10 rounded-xl border px-3.5 py-1.5 text-xs font-medium cursor-pointer transition-colors ${
                 isCurrent
                   ? "border-amber-500/70 bg-amber-500/15 text-[var(--text-primary)]"
                   : "border-[var(--border-subtle)] bg-[var(--bg-subtle)] text-[var(--text-secondary)] hover:border-amber-500/50 hover:text-[var(--text-primary)]"
@@ -104,12 +114,11 @@ export function BayesianApiLab() {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6">
-        {/* Render the chart first on mobile so thumb adjustments remain visible without scrolling down. */}
         <div className="order-1 lg:order-2 lg:col-span-8 min-w-0 flex flex-col justify-between rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-primary)]/70 p-3.5 sm:p-5">
           <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
             <div className="flex flex-wrap items-center gap-3 sm:gap-4 text-xs">
               <span className="inline-flex items-center gap-1.5 text-[var(--text-secondary)]">
-                <span className="h-2.5 w-2.5 rounded-full bg-sky-400 inline-block" />
+                <span className="h-2.5 w-2.5 rounded-full bg-sky-500 inline-block" />
                 Posterior θ_A
               </span>
               <span className="inline-flex items-center gap-1.5 text-[var(--text-secondary)]">
@@ -117,24 +126,29 @@ export function BayesianApiLab() {
                 Posterior θ_B
               </span>
               <span className="inline-flex items-center gap-1.5 text-[var(--text-muted)]">
-                <span className="h-0.5 w-3.5 border-t border-dashed border-emerald-400 inline-block" />
+                <span className="h-0.5 w-3.5 border-t border-dashed border-emerald-500 inline-block" />
                 Prior
               </span>
             </div>
 
             <div className="flex items-center gap-1.5 sm:gap-2">
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-1 font-mono-tabular text-[11px] text-[var(--text-secondary)]">
+              <span className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-1 font-mono-tabular text-[11px] text-[var(--text-secondary)]">
                 {loading ? (
-                  <RefreshCw className="h-3 w-3 animate-spin text-amber-500" />
+                  <RefreshCw className="h-3 w-3 animate-spin text-[var(--accent-amber)]" />
                 ) : (
-                  <Server className={`h-3 w-3 ${source === "live-api" ? "text-emerald-400" : "text-amber-500"}`} />
+                  <Server
+                    className={`h-3 w-3 ${
+                      source === "live-api" ? "text-[var(--accent-emerald)]" : "text-[var(--accent-amber)]"
+                    }`}
+                  />
                 )}
                 <span>{source === "live-api" ? `FastAPI · ${latencyMs} ms` : `Local · ${latencyMs} ms`}</span>
               </span>
               <button
                 type="button"
+                aria-expanded={showContract}
                 onClick={() => setShowContract((v) => !v)}
-                className="inline-flex min-h-8 items-center gap-1 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-2.5 py-1 font-mono-tabular text-[11px] text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer"
+                className="inline-flex min-h-9 items-center gap-1 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-3 py-1 font-mono-tabular text-[11px] text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer"
               >
                 <Code2 className="h-3 w-3" />
                 <span>JSON</span>
@@ -143,12 +157,12 @@ export function BayesianApiLab() {
           </div>
 
           <svg viewBox={`0 0 ${svgW} ${svgH}`} className="w-full h-auto overflow-visible">
-            <line x1={padL} y1={padT + plotH} x2={svgW - padR} y2={padT + plotH} stroke="currentColor" strokeOpacity={0.2} />
-            <path d={areaPath((d) => d.posterior_a)} fill="rgba(56, 189, 248, 0.18)" />
+            <line x1={padL} y1={padT + plotH} x2={svgW - padR} y2={padT + plotH} stroke="currentColor" strokeOpacity={0.22} />
+            <path d={areaPath((d) => d.posterior_a)} fill="rgba(2, 132, 199, 0.18)" />
             <path d={areaPath((d) => d.posterior_b)} fill="rgba(245, 158, 11, 0.2)" />
-            <path d={linePath((d) => d.prior)} fill="none" stroke="#34D399" strokeWidth={1.6} strokeDasharray="4 4" />
-            <path d={linePath((d) => d.posterior_a)} fill="none" stroke="#38BDF8" strokeWidth={2.4} />
-            <path d={linePath((d) => d.posterior_b)} fill="none" stroke="#F59E0B" strokeWidth={2.6} />
+            <path d={linePath((d) => d.prior)} fill="none" stroke="var(--accent-emerald)" strokeWidth={1.6} strokeDasharray="4 4" />
+            <path d={linePath((d) => d.posterior_a)} fill="none" stroke="var(--accent-cyan)" strokeWidth={2.4} />
+            <path d={linePath((d) => d.posterior_b)} fill="none" stroke="var(--accent-amber)" strokeWidth={2.6} />
 
             <text x={padL} y={svgH - 6} className="fill-[var(--text-muted)] font-mono-tabular text-[13px] sm:text-[11px]">
               {(minX * 100).toFixed(1)}%
@@ -164,7 +178,7 @@ export function BayesianApiLab() {
           <div className="mt-4 grid grid-cols-2 sm:grid-cols-4 gap-3 pt-3 border-t border-[var(--border-subtle)]">
             <div>
               <div className="text-[11px] text-[var(--text-muted)]">P(θ_B &gt; θ_A | y)</div>
-              <div className="font-mono-tabular text-sm sm:text-base font-semibold text-amber-500">
+              <div className="font-mono-tabular text-sm sm:text-base font-semibold text-[var(--accent-amber)]">
                 {(result.prob_b_beats_a * 100).toFixed(1)}%
               </div>
             </div>
@@ -177,13 +191,13 @@ export function BayesianApiLab() {
             </div>
             <div>
               <div className="text-[11px] text-[var(--text-muted)]">95% Credible Δ</div>
-              <div className="font-mono-tabular text-xs sm:text-sm font-semibold text-sky-400">
+              <div className="font-mono-tabular text-xs sm:text-sm font-semibold text-[var(--accent-cyan)]">
                 [{(result.diff_ci_low * 100).toFixed(1)}%, {(result.diff_ci_high * 100).toFixed(1)}%]
               </div>
             </div>
             <div>
               <div className="text-[11px] text-[var(--text-muted)]">Expected Loss</div>
-              <div className="font-mono-tabular text-sm font-semibold text-emerald-400">
+              <div className="font-mono-tabular text-sm font-semibold text-[var(--accent-emerald)]">
                 {(result.expected_loss_choosing_b * 100).toFixed(2)} pp
               </div>
             </div>
@@ -202,7 +216,7 @@ export function BayesianApiLab() {
                   max={25}
                   value={params.prior_alpha}
                   onChange={(e) => updateCounts({ prior_alpha: Number(e.target.value) })}
-                  className="w-full accent-emerald-500 mt-1 cursor-pointer"
+                  className="w-full accent-emerald-600 mt-1 cursor-pointer"
                 />
               </label>
               <label className="text-xs text-[var(--text-secondary)]">
@@ -213,7 +227,7 @@ export function BayesianApiLab() {
                   max={40}
                   value={params.prior_beta}
                   onChange={(e) => updateCounts({ prior_beta: Number(e.target.value) })}
-                  className="w-full accent-emerald-500 mt-1 cursor-pointer"
+                  className="w-full accent-emerald-600 mt-1 cursor-pointer"
                 />
               </label>
             </div>
@@ -221,7 +235,7 @@ export function BayesianApiLab() {
 
           <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)]/60 p-3.5 space-y-2">
             <div className="flex justify-between text-xs">
-              <span className="font-semibold text-sky-400">Control A</span>
+              <span className="font-semibold text-[var(--accent-cyan)]">Control A</span>
               <span className="font-mono-tabular text-[var(--text-secondary)]">
                 {params.successes_a}/{params.trials_a} ({((params.successes_a / params.trials_a) * 100).toFixed(1)}%)
               </span>
@@ -235,7 +249,7 @@ export function BayesianApiLab() {
                 step={5}
                 value={params.trials_a}
                 onChange={(e) => updateCounts({ trials_a: Number(e.target.value) })}
-                className="w-full accent-sky-400 cursor-pointer"
+                className="w-full accent-sky-600 cursor-pointer"
               />
             </label>
             <label className="block text-xs text-[var(--text-muted)]">
@@ -246,14 +260,14 @@ export function BayesianApiLab() {
                 max={params.trials_a}
                 value={params.successes_a}
                 onChange={(e) => updateCounts({ successes_a: Number(e.target.value) })}
-                className="w-full accent-sky-400 cursor-pointer"
+                className="w-full accent-sky-600 cursor-pointer"
               />
             </label>
           </div>
 
           <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)]/60 p-3.5 space-y-2">
             <div className="flex justify-between text-xs">
-              <span className="font-semibold text-amber-500">Treatment B</span>
+              <span className="font-semibold text-[var(--accent-amber)]">Treatment B</span>
               <span className="font-mono-tabular text-[var(--text-secondary)]">
                 {params.successes_b}/{params.trials_b} ({((params.successes_b / params.trials_b) * 100).toFixed(1)}%)
               </span>

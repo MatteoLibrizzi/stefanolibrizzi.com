@@ -161,15 +161,14 @@ export function evaluateLocalBayesianAB(req: BayesianABRequest): BayesianABRespo
   drawsB.sort((x, y) => x - y);
   diffs.sort((x, y) => x - y);
 
-  let gridMin = Math.max(0.001, Math.min(drawsA[0], drawsB[0]) * 0.55);
-  let gridMax = Math.min(0.999, Math.max(drawsA[drawsA.length - 1], drawsB[drawsB.length - 1]) * 1.25 + 0.03);
-  if (gridMax - gridMin < 0.08) {
-    const mid = 0.5 * (gridMin + gridMax);
-    gridMin = Math.max(0.001, mid - 0.05);
-    gridMax = Math.min(0.999, mid + 0.05);
-  }
+  const rawLow = Math.min(drawsA[0], drawsB[0]);
+  const rawHigh = Math.max(drawsA[drawsA.length - 1], drawsB[drawsB.length - 1]);
+  const span = Math.max(0.015, rawHigh - rawLow);
+  const pad = Math.max(0.015, span * 0.35);
+  const gridMin = Math.max(0.0005, rawLow - pad);
+  const gridMax = Math.min(0.9995, rawHigh + pad);
 
-  const steps = 120;
+  const steps = 160;
   const step = (gridMax - gridMin) / (steps - 1);
   const density_grid: DensityPoint[] = [];
   for (let i = 0; i < steps; i += 1) {

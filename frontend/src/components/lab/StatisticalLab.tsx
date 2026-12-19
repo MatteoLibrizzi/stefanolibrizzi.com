@@ -14,7 +14,7 @@ export function StatisticalLab() {
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-5 sm:gap-6 mb-6 sm:mb-8">
           <div className="space-y-2 max-w-2xl">
-            <p className="font-mono-tabular text-xs uppercase tracking-[0.18em] text-amber-500">
+            <p className="font-mono-tabular text-xs uppercase tracking-[0.18em] text-[var(--accent-amber)]">
               01 · Interactive Laboratory
             </p>
             <h2 className="text-3xl sm:text-4xl font-semibold tracking-tight">
@@ -50,7 +50,7 @@ export function StatisticalLab() {
                       className="absolute inset-0 rounded-xl bg-[var(--bg-subtle)] border border-[var(--border-strong)]"
                     />
                   )}
-                  <Icon className="relative z-10 h-3.5 w-3.5 text-amber-500 shrink-0" />
+                  <Icon className="relative z-10 h-3.5 w-3.5 text-[var(--accent-amber)] shrink-0" />
                   <span className="relative z-10 truncate">{tab.label}</span>
                 </button>
               );

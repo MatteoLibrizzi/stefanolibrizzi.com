@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { motion } from "motion/react";
 import { Pause, Play, Plus, RotateCcw } from "lucide-react";
 import { normalPdf, POPULATIONS, type PopulationId } from "../../simulations/distributions";
@@ -13,20 +13,22 @@ export function CltPlayground() {
 
   const population = POPULATIONS[popId];
 
-  const drawSamples = (batches: number, n = sampleSize, currentPop = population) => {
-    const added: number[] = [];
-    for (let b = 0; b < batches; b += 1) {
-      let sum = 0;
-      for (let i = 0; i < n; i += 1) {
-        sum += currentPop.sampleOne();
+  const drawSamples = useCallback(
+    (batches: number) => {
+      const added: number[] = [];
+      for (let b = 0; b < batches; b += 1) {
+        let sum = 0;
+        for (let i = 0; i < sampleSize; i += 1) {
+          sum += population.sampleOne();
+        }
+        added.push(sum / sampleSize);
       }
-      added.push(sum / n);
-    }
-    setMeans((prev) => [...prev.slice(-2400), ...added]);
-  };
+      setMeans((prev) => [...prev.slice(-2400), ...added]);
+    },
+    [population, sampleSize],
+  );
 
   useEffect(() => {
-    setMeans([]);
     setStreaming(false);
     const initial: number[] = [];
     for (let b = 0; b < 60; b += 1) {
@@ -45,7 +47,7 @@ export function CltPlayground() {
       drawSamples(8);
     }, 110);
     return () => window.clearInterval(id);
-  });
+  }, [streaming, drawSamples]);
 
   const chartData = useMemo(() => {
     const [minX, maxX] = population.domain;
@@ -58,8 +60,7 @@ export function CltPlayground() {
       counts[idx] += 1;
     }
 
-    const total = Math.max(1, means.length);
-    const densities = counts.map((c) => c / (total * width));
+    const densities = means.length > 0 ? counts.map((c) => c / (means.length * width)) : counts.map(() => 0);
     const theoreticalStd = population.std / Math.sqrt(sampleSize);
 
     const curvePoints: { x: number; y: number; popY: number }[] = [];
@@ -80,11 +81,11 @@ export function CltPlayground() {
       ...curvePoints.map((p) => p.popY),
     );
 
-    const empiricalMean = means.length > 0 ? means.reduce((a, b) => a + b, 0) / means.length : population.mean;
-    const empiricalVar =
-      means.length > 1
-        ? means.reduce((acc, v) => acc + (v - empiricalMean) * (v - empiricalMean), 0) / (means.length - 1)
-        : 0;
+    const empiricalMean = means.length > 0 ? means.reduce((a, b) => a + b, 0) / means.length : null;
+    const empiricalStd =
+      means.length > 1 && empiricalMean !== null
+        ? Math.sqrt(means.reduce((acc, v) => acc + (v - empiricalMean) * (v - empiricalMean), 0) / (means.length - 1))
+        : null;
 
     return {
       minX,
@@ -95,7 +96,7 @@ export function CltPlayground() {
       maxDensity: maxDensity * 1.12,
       theoreticalStd,
       empiricalMean,
-      empiricalStd: Math.sqrt(empiricalVar),
+      empiricalStd,
     };
   }, [means, population, sampleSize]);
 
@@ -125,7 +126,7 @@ export function CltPlayground() {
         <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
           <div className="flex flex-wrap items-center gap-3 sm:gap-4 text-xs">
             <span className="inline-flex items-center gap-1.5 text-[var(--text-secondary)]">
-              <span className="h-2.5 w-2.5 rounded-xs bg-sky-400/75 inline-block" />
+              <span className="h-2.5 w-2.5 rounded-xs bg-sky-500/80 inline-block" />
               Empirical X̄ₙ ({means.length})
             </span>
             <span className="inline-flex items-center gap-1.5 text-[var(--text-secondary)]">
@@ -149,7 +150,7 @@ export function CltPlayground() {
             x2={svgWidth - padRight}
             y2={padTop + plotH}
             stroke="currentColor"
-            strokeOpacity={0.2}
+            strokeOpacity={0.22}
           />
           {chartData.densities.map((density, i) => {
             const x0 = chartData.minX + i * chartData.width;
@@ -166,14 +167,24 @@ export function CltPlayground() {
                 initial={false}
                 transition={{ type: "spring", stiffness: 260, damping: 28 }}
                 rx={2}
-                fill="rgba(56, 189, 248, 0.48)"
-                stroke="rgba(56, 189, 248, 0.85)"
-                strokeWidth={0.8}
+                fill="rgba(2, 132, 199, 0.42)"
+                stroke="var(--accent-cyan)"
+                strokeWidth={0.9}
               />
             );
           })}
           <path d={popPath} fill="none" stroke="currentColor" strokeOpacity={0.35} strokeWidth={1.5} strokeDasharray="4 4" />
-          <path d={normalPath} fill="none" stroke="#F59E0B" strokeWidth={2.5} />
+          <path d={normalPath} fill="none" stroke="var(--accent-amber)" strokeWidth={2.5} />
+          {means.length === 0 && (
+            <text
+              x={svgWidth / 2}
+              y={padTop + plotH * 0.45}
+              textAnchor="middle"
+              className="fill-[var(--text-secondary)] font-mono-tabular text-[13px]"
+            >
+              0 samples · Tap +1 Mean, +100 Means, or Stream
+            </text>
+          )}
           <text x={padLeft} y={svgHeight - 6} className="fill-[var(--text-muted)] font-mono-tabular text-[13px] sm:text-[11px]">
             {chartData.minX.toFixed(1)}
           </text>
@@ -181,7 +192,7 @@ export function CltPlayground() {
             x={toSvgX(population.mean)}
             y={svgHeight - 6}
             textAnchor="middle"
-            className="fill-amber-500 font-mono-tabular text-[13px] sm:text-[11px]"
+            className="fill-[var(--accent-amber)] font-mono-tabular text-[13px] sm:text-[11px]"
           >
             μ = {population.mean.toFixed(2)}
           </text>
@@ -201,7 +212,7 @@ export function CltPlayground() {
             onClick={() => drawSamples(1)}
             className="inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-3 py-2 text-xs font-medium hover:bg-[var(--bg-subtle)] cursor-pointer"
           >
-            <Plus className="h-3.5 w-3.5 text-amber-500" />
+            <Plus className="h-3.5 w-3.5 text-[var(--accent-amber)]" />
             <span>+1 Mean</span>
           </button>
           <button
@@ -209,7 +220,7 @@ export function CltPlayground() {
             onClick={() => drawSamples(100)}
             className="inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-3 py-2 text-xs font-medium hover:bg-[var(--bg-subtle)] cursor-pointer"
           >
-            <Plus className="h-3.5 w-3.5 text-sky-400" />
+            <Plus className="h-3.5 w-3.5 text-[var(--accent-cyan)]" />
             <span>+100 Means</span>
           </button>
           <button
@@ -218,7 +229,7 @@ export function CltPlayground() {
             className={`inline-flex min-h-10 items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold cursor-pointer transition-colors ${
               streaming
                 ? "bg-amber-500 text-slate-950"
-                : "border border-amber-500/60 bg-amber-500/15 text-amber-500 hover:bg-amber-500/25"
+                : "border border-amber-500/60 bg-amber-500/15 text-[var(--accent-amber)] hover:bg-amber-500/25"
             }`}
           >
             {streaming ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
@@ -244,33 +255,41 @@ export function CltPlayground() {
           </div>
           <div>
             <div className="text-[11px] text-[var(--text-muted)]">Empirical Mean</div>
-            <div className="font-mono-tabular text-sm font-semibold">{chartData.empiricalMean.toFixed(3)}</div>
+            <div className="font-mono-tabular text-sm font-semibold">
+              {chartData.empiricalMean !== null ? chartData.empiricalMean.toFixed(3) : "--"}
+            </div>
           </div>
           <div>
             <div className="text-[11px] text-[var(--text-muted)]">Empirical SE(X̄ₙ)</div>
-            <div className="font-mono-tabular text-sm font-semibold text-sky-400">{chartData.empiricalStd.toFixed(3)}</div>
+            <div className="font-mono-tabular text-sm font-semibold text-[var(--accent-cyan)]">
+              {chartData.empiricalStd !== null ? chartData.empiricalStd.toFixed(3) : "--"}
+            </div>
           </div>
           <div>
             <div className="text-[11px] text-[var(--text-muted)]">Theoretical σ / √n</div>
-            <div className="font-mono-tabular text-sm font-semibold text-amber-500">{chartData.theoreticalStd.toFixed(3)}</div>
+            <div className="font-mono-tabular text-sm font-semibold text-[var(--accent-amber)]">
+              {chartData.theoreticalStd.toFixed(3)}
+            </div>
           </div>
         </div>
       </div>
 
       <div className="order-2 lg:order-1 lg:col-span-4 min-w-0 space-y-4">
         <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)]/60 p-4 space-y-2">
-          <div className="flex items-center justify-between text-xs">
-            <span className="text-[var(--text-secondary)] font-medium">Observations per mean (n)</span>
-            <span className="font-mono-tabular font-semibold text-amber-500">n = {sampleSize}</span>
-          </div>
-          <input
-            type="range"
-            min={1}
-            max={40}
-            value={sampleSize}
-            onChange={(e) => setSampleSize(Number(e.target.value))}
-            className="w-full accent-amber-500 cursor-pointer"
-          />
+          <label className="block text-xs">
+            <span className="flex items-center justify-between">
+              <span className="text-[var(--text-secondary)] font-medium">Observations per mean (n)</span>
+              <span className="font-mono-tabular font-semibold text-[var(--accent-amber)]">n = {sampleSize}</span>
+            </span>
+            <input
+              type="range"
+              min={1}
+              max={40}
+              value={sampleSize}
+              onChange={(e) => setSampleSize(Number(e.target.value))}
+              className="w-full accent-amber-500 mt-1 cursor-pointer"
+            />
+          </label>
           <div className="flex justify-between font-mono-tabular text-[10px] text-[var(--text-muted)]">
             <span>n=1 (Parent)</span>
             <span>n=15</span>
@@ -279,9 +298,9 @@ export function CltPlayground() {
         </div>
 
         <div>
-          <label className="block text-xs font-medium uppercase tracking-wider text-[var(--text-muted)] mb-2">
+          <div className="text-xs font-medium uppercase tracking-wider text-[var(--text-muted)] mb-2">
             Parent Population Distribution
-          </label>
+          </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-2">
             {(Object.keys(POPULATIONS) as PopulationId[]).map((id) => {
               const spec = POPULATIONS[id];

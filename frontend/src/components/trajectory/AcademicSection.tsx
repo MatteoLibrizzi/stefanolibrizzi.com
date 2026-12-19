@@ -11,7 +11,7 @@ export function AcademicSection({ data }: AcademicSectionProps) {
     <section id="trajectory" className="scroll-mt-20 py-16 sm:py-24">
       <div className="mx-auto max-w-6xl px-4 sm:px-6 space-y-12">
         <div className="space-y-2 max-w-2xl">
-          <p className="font-mono-tabular text-xs uppercase tracking-[0.18em] text-amber-500">
+          <p className="font-mono-tabular text-xs uppercase tracking-[0.18em] text-[var(--accent-amber)]">
             03 · Education, Mobility & Toolkit
           </p>
           <h2 className="text-3xl sm:text-4xl font-semibold tracking-tight">
@@ -38,11 +38,11 @@ export function AcademicSection({ data }: AcademicSectionProps) {
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-2.5 py-1 font-mono-tabular text-xs text-[var(--text-secondary)]">
-                      <GraduationCap className="h-3.5 w-3.5 text-amber-500" />
+                      <GraduationCap className="h-3.5 w-3.5 text-[var(--accent-amber)]" />
                       {entry.period}
                     </span>
                     {entry.badge && (
-                      <span className="inline-flex items-center gap-1 rounded-lg border border-amber-500/40 bg-amber-500/10 px-2.5 py-1 font-mono-tabular text-xs font-semibold text-amber-500">
+                      <span className="inline-flex items-center gap-1 rounded-lg border border-amber-500/45 bg-amber-500/10 px-2.5 py-1 font-mono-tabular text-xs font-semibold text-[var(--accent-amber)]">
                         <Award className="h-3 w-3" />
                         {entry.badge}
                       </span>
@@ -61,7 +61,7 @@ export function AcademicSection({ data }: AcademicSectionProps) {
                 <ul className="space-y-1.5 pt-2 border-t border-[var(--border-subtle)]">
                   {entry.highlights.map((item) => (
                     <li key={item} className="text-xs text-[var(--text-muted)] flex gap-2">
-                      <span className="text-amber-500">·</span>
+                      <span className="text-[var(--accent-amber)]">·</span>
                       <span>{item}</span>
                     </li>
                   ))}
@@ -73,7 +73,7 @@ export function AcademicSection({ data }: AcademicSectionProps) {
           <div className="lg:col-span-5 min-w-0 space-y-6">
             <div className="rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)]/90 p-6 space-y-4">
               <div className="flex items-center gap-2 text-xs font-mono-tabular uppercase tracking-wider text-[var(--text-muted)]">
-                <Layers className="h-3.5 w-3.5 text-emerald-400" />
+                <Layers className="h-3.5 w-3.5 text-[var(--accent-emerald)]" />
                 <span>Technical Stack</span>
               </div>
               <div className="space-y-3.5">
@@ -97,7 +97,7 @@ export function AcademicSection({ data }: AcademicSectionProps) {
 
             <div className="rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)]/90 p-6 space-y-4">
               <div className="flex items-center gap-2 text-xs font-mono-tabular uppercase tracking-wider text-[var(--text-muted)]">
-                <Globe className="h-3.5 w-3.5 text-amber-500" />
+                <Globe className="h-3.5 w-3.5 text-[var(--accent-amber)]" />
                 <span>Languages & Certifications</span>
               </div>
               <div className="space-y-2.5">
@@ -110,7 +110,9 @@ export function AcademicSection({ data }: AcademicSectionProps) {
                       <div className="text-sm font-semibold text-[var(--text-primary)]">{item.language}</div>
                       {item.detail && <div className="text-xs text-[var(--text-muted)] mt-0.5">{item.detail}</div>}
                     </div>
-                    <span className="font-mono-tabular text-xs text-amber-500 shrink-0">{item.proficiency}</span>
+                    <span className="font-mono-tabular text-xs font-medium text-[var(--accent-amber)] shrink-0">
+                      {item.proficiency}
+                    </span>
                   </div>
                 ))}
               </div>
@@ -118,7 +120,7 @@ export function AcademicSection({ data }: AcademicSectionProps) {
 
             <div className="rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)]/90 p-6 space-y-3">
               <div className="flex items-center gap-2 text-xs font-mono-tabular uppercase tracking-wider text-[var(--text-muted)]">
-                <Compass className="h-3.5 w-3.5 text-sky-400" />
+                <Compass className="h-3.5 w-3.5 text-[var(--accent-cyan)]" />
                 <span>Research & Modeling Focus</span>
               </div>
               <div className="flex flex-wrap gap-2">

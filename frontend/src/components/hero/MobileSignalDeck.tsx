@@ -85,13 +85,13 @@ function SimplexVisual() {
         <circle cx="180" cy="116" r="2.8" fill="#7DD3FC" />
       </motion.g>
 
-      <text x="150" y="10" textAnchor="middle" className="fill-sky-400 font-mono-tabular text-[10px]">
+      <text x="150" y="10" textAnchor="middle" className="fill-[var(--accent-cyan)] font-mono-tabular text-[10px]">
         % DL
       </text>
-      <text x="44" y="164" textAnchor="end" className="fill-emerald-400 font-mono-tabular text-[10px]">
+      <text x="44" y="164" textAnchor="end" className="fill-[var(--accent-emerald)] font-mono-tabular text-[10px]">
         % BP
       </text>
-      <text x="256" y="164" textAnchor="start" className="fill-rose-400 font-mono-tabular text-[10px]">
+      <text x="256" y="164" textAnchor="start" className="fill-[var(--accent-amber)] font-mono-tabular text-[10px]">
         % SQ
       </text>
     </svg>
@@ -137,7 +137,7 @@ function ConformalVisual() {
           }}
         />
       ))}
-      <text x="20" y="28" className="fill-sky-400 font-mono-tabular text-[10px]">
+      <text x="20" y="28" className="fill-[var(--accent-cyan)] font-mono-tabular text-[10px]">
         95% Conformal Band C(X)
       </text>
     </svg>
@@ -174,10 +174,10 @@ function BacktestVisual() {
         animate={{ scale: [1, 1.4, 1] }}
         transition={{ duration: 2, repeat: Infinity }}
       />
-      <text x="22" y="66" className="fill-emerald-400 font-mono-tabular text-[10px]">
+      <text x="22" y="66" className="fill-[var(--accent-emerald)] font-mono-tabular text-[10px]">
         Market / Baseline Benchmark
       </text>
-      <text x="180" y="116" className="fill-amber-500 font-mono-tabular text-[10px]">
+      <text x="180" y="116" className="fill-[var(--accent-amber)] font-mono-tabular text-[10px]">
         Candidate Model Δ &lt; 0
       </text>
       <text x="18" y="160" className="fill-[var(--text-muted)] font-mono-tabular text-[10px]">
@@ -240,7 +240,7 @@ export function MobileSignalDeck() {
 
         <div className="mt-1 pt-2 border-t border-[var(--border-subtle)] flex flex-col gap-0.5">
           <p className="text-xs text-[var(--text-secondary)] leading-snug">{activeSlide.caption}</p>
-          <p className="font-mono-tabular text-[11px] text-amber-500">{activeSlide.stat}</p>
+          <p className="font-mono-tabular text-[11px] font-medium text-[var(--accent-amber)]">{activeSlide.stat}</p>
         </div>
       </div>
 

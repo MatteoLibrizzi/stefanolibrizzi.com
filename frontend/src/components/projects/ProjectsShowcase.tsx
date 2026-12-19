@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { ArrowUpRight, ExternalLink, FileText, Github, X } from "lucide-react";
 import type { ChartMotif, ProjectCategory, ProjectItem } from "../../content/schema";
@@ -11,7 +11,7 @@ interface ProjectsShowcaseProps {
 function MotifGraphic({ motif }: { motif: ChartMotif }) {
   if (motif === "ternary") {
     return (
-      <svg viewBox="0 0 120 64" className="h-11 w-24 sm:h-12 sm:w-28 overflow-visible shrink-0">
+      <svg viewBox="0 0 120 64" aria-hidden="true" className="h-11 w-24 sm:h-12 sm:w-28 overflow-visible shrink-0">
         <polygon points="60,6 16,58 104,58" fill="none" stroke="currentColor" strokeOpacity="0.28" strokeWidth="1.5" />
         <circle cx="58" cy="27" r="6" fill="rgba(248, 113, 113, 0.72)" />
         <circle cx="51" cy="40" r="6.5" fill="rgba(52, 211, 153, 0.72)" />
@@ -21,37 +21,37 @@ function MotifGraphic({ motif }: { motif: ChartMotif }) {
   }
   if (motif === "conformal") {
     return (
-      <svg viewBox="0 0 160 56" className="h-11 w-28 sm:h-12 sm:w-32 overflow-visible shrink-0">
+      <svg viewBox="0 0 160 56" aria-hidden="true" className="h-11 w-28 sm:h-12 sm:w-32 overflow-visible shrink-0">
         <path
           d="M8 42 C42 38, 84 14, 152 10 L152 28 C84 30, 42 48, 8 52 Z"
-          fill="rgba(56, 189, 248, 0.2)"
+          fill="rgba(2, 132, 199, 0.2)"
         />
-        <path d="M8 47 C42 43, 84 22, 152 19" fill="none" stroke="#38BDF8" strokeWidth="2.2" />
-        <circle cx="44" cy="41" r="2.5" fill="#F59E0B" />
-        <circle cx="88" cy="26" r="2.5" fill="#F59E0B" />
-        <circle cx="130" cy="21" r="2.5" fill="#F59E0B" />
+        <path d="M8 47 C42 43, 84 22, 152 19" fill="none" stroke="var(--accent-cyan)" strokeWidth="2.2" />
+        <circle cx="44" cy="41" r="2.5" fill="var(--accent-amber)" />
+        <circle cx="88" cy="26" r="2.5" fill="var(--accent-amber)" />
+        <circle cx="130" cy="21" r="2.5" fill="var(--accent-amber)" />
       </svg>
     );
   }
   if (motif === "marl") {
     return (
-      <svg viewBox="0 0 160 56" className="h-11 w-28 sm:h-12 sm:w-32 overflow-visible shrink-0">
-        <line x1="28" y1="16" x2="82" y2="42" stroke="#F59E0B" strokeWidth="1.6" strokeDasharray="4 3" />
-        <line x1="82" y1="42" x2="134" y2="18" stroke="#38BDF8" strokeWidth="1.6" strokeDasharray="4 3" />
-        <line x1="28" y1="16" x2="134" y2="18" stroke="#34D399" strokeWidth="1.4" strokeOpacity="0.6" />
-        <circle cx="28" cy="16" r="6" fill="#F59E0B" />
-        <circle cx="82" cy="42" r="6" fill="#38BDF8" />
-        <circle cx="134" cy="18" r="6" fill="#34D399" />
+      <svg viewBox="0 0 160 56" aria-hidden="true" className="h-11 w-28 sm:h-12 sm:w-32 overflow-visible shrink-0">
+        <line x1="28" y1="16" x2="82" y2="42" stroke="var(--accent-amber)" strokeWidth="1.6" strokeDasharray="4 3" />
+        <line x1="82" y1="42" x2="134" y2="18" stroke="var(--accent-cyan)" strokeWidth="1.6" strokeDasharray="4 3" />
+        <line x1="28" y1="16" x2="134" y2="18" stroke="var(--accent-emerald)" strokeWidth="1.4" strokeOpacity="0.6" />
+        <circle cx="28" cy="16" r="6" fill="var(--accent-amber)" />
+        <circle cx="82" cy="42" r="6" fill="var(--accent-cyan)" />
+        <circle cx="134" cy="18" r="6" fill="var(--accent-emerald)" />
       </svg>
     );
   }
   return (
-    <svg viewBox="0 0 160 56" className="h-11 w-28 sm:h-12 sm:w-32 overflow-visible shrink-0">
-      <line x1="6" y1="26" x2="154" y2="26" stroke="#34D399" strokeWidth="1.8" strokeDasharray="4 3" />
+    <svg viewBox="0 0 160 56" aria-hidden="true" className="h-11 w-28 sm:h-12 sm:w-32 overflow-visible shrink-0">
+      <line x1="6" y1="26" x2="154" y2="26" stroke="var(--accent-emerald)" strokeWidth="1.8" strokeDasharray="4 3" />
       <path
         d="M6 34 L26 28 L44 32 L64 23 L84 29 L104 27 L126 31 L154 28"
         fill="none"
-        stroke="#F59E0B"
+        stroke="var(--accent-amber)"
         strokeWidth="2.1"
         strokeLinejoin="round"
       />
@@ -67,13 +67,19 @@ export function ProjectsShowcase({ projects, githubProfileUrl }: ProjectsShowcas
 
   const [activeCategory, setActiveCategory] = useState<"All" | ProjectCategory>("All");
   const [selectedProject, setSelectedProject] = useState<ProjectItem | null>(null);
+  const closeButtonRef = useRef<HTMLButtonElement | null>(null);
+  const lastTriggerRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
     if (!selectedProject) return;
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
+    closeButtonRef.current?.focus();
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setSelectedProject(null);
+      if (e.key === "Escape") {
+        setSelectedProject(null);
+        lastTriggerRef.current?.focus();
+      }
     };
     window.addEventListener("keydown", onKeyDown);
     return () => {
@@ -81,6 +87,16 @@ export function ProjectsShowcase({ projects, githubProfileUrl }: ProjectsShowcas
       window.removeEventListener("keydown", onKeyDown);
     };
   }, [selectedProject]);
+
+  const openProject = (project: ProjectItem, trigger: HTMLElement | null) => {
+    lastTriggerRef.current = trigger;
+    setSelectedProject(project);
+  };
+
+  const closeProject = () => {
+    setSelectedProject(null);
+    window.setTimeout(() => lastTriggerRef.current?.focus(), 0);
+  };
 
   const visibleProjects = useMemo(
     () => (activeCategory === "All" ? projects : projects.filter((p) => p.category === activeCategory)),
@@ -92,7 +108,7 @@ export function ProjectsShowcase({ projects, githubProfileUrl }: ProjectsShowcas
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-5 sm:gap-6 mb-7 sm:mb-10">
           <div className="space-y-2 max-w-2xl">
-            <p className="font-mono-tabular text-xs uppercase tracking-[0.18em] text-amber-500">
+            <p className="font-mono-tabular text-xs uppercase tracking-[0.18em] text-[var(--accent-amber)]">
               02 · Research & Empirical Projects
             </p>
             <h2 className="text-3xl sm:text-4xl font-semibold tracking-tight">
@@ -100,7 +116,7 @@ export function ProjectsShowcase({ projects, githubProfileUrl }: ProjectsShowcas
               <span className="font-serif-display italic font-normal text-[var(--text-secondary)]">strong baselines</span>
             </h2>
             <p className="text-sm sm:text-base text-[var(--text-secondary)]">
-              Tap any card to read the problem formulation, statistical pipeline, and empirical conclusions.
+              Tap or press Enter on any card to read the problem formulation, statistical pipeline, and conclusions.
             </p>
           </div>
 
@@ -140,14 +156,24 @@ export function ProjectsShowcase({ projects, githubProfileUrl }: ProjectsShowcas
                 <motion.article
                   layout
                   key={project.id}
+                  tabIndex={0}
+                  role="button"
+                  aria-label={`Open details for ${project.title}`}
                   initial={{ opacity: 0, y: 18 }}
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true, amount: 0.12 }}
                   exit={{ opacity: 0, scale: 0.97 }}
                   whileTap={{ scale: 0.99 }}
                   transition={{ duration: 0.28, ease: "easeOut" }}
-                  onClick={() => setSelectedProject(project)}
-                  className={`group min-w-0 rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)]/90 p-5 sm:p-7 hover:border-[var(--border-strong)] transition-colors cursor-pointer ${
+                  onClick={(e) => openProject(project, e.currentTarget)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      if (e.target !== e.currentTarget) return;
+                      e.preventDefault();
+                      openProject(project, e.currentTarget);
+                    }
+                  }}
+                  className={`group min-w-0 rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)]/90 p-5 sm:p-7 hover:border-[var(--border-strong)] focus-visible:outline-2 focus-visible:outline-[var(--accent-amber)] transition-colors cursor-pointer ${
                     isFeatured
                       ? "md:col-span-2 grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-7 items-center"
                       : "flex flex-col justify-between gap-5 sm:gap-6"
@@ -157,11 +183,11 @@ export function ProjectsShowcase({ projects, githubProfileUrl }: ProjectsShowcas
                     <div className="flex items-start justify-between gap-3">
                       <div className="space-y-1.5">
                         <div className="flex flex-wrap items-center gap-2 font-mono-tabular text-[11px] text-[var(--text-muted)]">
-                          <span className="text-amber-500 font-semibold">{project.year}</span>
+                          <span className="text-[var(--accent-amber)] font-semibold">{project.year}</span>
                           <span>·</span>
                           <span>{project.category}</span>
                         </div>
-                        <span className="inline-block rounded-md border border-amber-500/35 bg-amber-500/10 px-2 py-0.5 font-mono-tabular text-[10px] text-amber-500">
+                        <span className="inline-block rounded-md border border-amber-500/40 bg-amber-500/10 px-2 py-0.5 font-mono-tabular text-[10px] font-medium text-[var(--accent-amber)]">
                           {project.status}
                         </span>
                       </div>
@@ -169,7 +195,7 @@ export function ProjectsShowcase({ projects, githubProfileUrl }: ProjectsShowcas
                     </div>
 
                     <div>
-                      <h3 className="text-xl sm:text-2xl font-semibold tracking-tight group-hover:text-amber-500 transition-colors">
+                      <h3 className="text-xl sm:text-2xl font-semibold tracking-tight group-hover:text-[var(--accent-amber)] transition-colors">
                         {project.title}
                       </h3>
                       <p className="text-xs sm:text-sm font-medium text-[var(--text-muted)] mt-1">{project.subtitle}</p>
@@ -242,7 +268,7 @@ export function ProjectsShowcase({ projects, githubProfileUrl }: ProjectsShowcas
                             <span>PDF Report</span>
                           </a>
                         )}
-                        <span className="inline-flex min-h-10 items-center gap-1 text-xs font-medium text-amber-500 pl-1 ml-auto sm:ml-0">
+                        <span className="inline-flex min-h-10 items-center gap-1 text-xs font-medium text-[var(--accent-amber)] pl-1 ml-auto sm:ml-0">
                           <span>Details</span>
                           <ArrowUpRight className="h-3.5 w-3.5" />
                         </span>
@@ -280,7 +306,7 @@ export function ProjectsShowcase({ projects, githubProfileUrl }: ProjectsShowcas
             rel="noreferrer"
             className="w-full sm:w-auto inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-4 py-2.5 text-xs font-medium text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)] transition-colors"
           >
-            <Github className="h-3.5 w-3.5 text-amber-500" />
+            <Github className="h-3.5 w-3.5 text-[var(--accent-amber)]" />
             <span>More repositories on github.com/StefanoLibrizzi</span>
             <ExternalLink className="h-3 w-3 opacity-70" />
           </a>
@@ -293,10 +319,13 @@ export function ProjectsShowcase({ projects, githubProfileUrl }: ProjectsShowcas
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            onClick={() => setSelectedProject(null)}
+            onClick={closeProject}
             className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/70 backdrop-blur-xs p-0 sm:p-4"
           >
             <motion.div
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="project-modal-title"
               initial={{ opacity: 0, y: 44 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: 44 }}
@@ -308,15 +337,18 @@ export function ProjectsShowcase({ projects, githubProfileUrl }: ProjectsShowcas
 
               <div className="flex items-start justify-between gap-4">
                 <div>
-                  <p className="font-mono-tabular text-xs text-amber-500">
+                  <p className="font-mono-tabular text-xs font-medium text-[var(--accent-amber)]">
                     {selectedProject.year} · {selectedProject.category}
                   </p>
-                  <h3 className="text-xl sm:text-2xl font-semibold tracking-tight mt-1">{selectedProject.title}</h3>
+                  <h3 id="project-modal-title" className="text-xl sm:text-2xl font-semibold tracking-tight mt-1">
+                    {selectedProject.title}
+                  </h3>
                   <p className="text-xs sm:text-sm text-[var(--text-muted)] mt-1">{selectedProject.subtitle}</p>
                 </div>
                 <button
+                  ref={closeButtonRef}
                   type="button"
-                  onClick={() => setSelectedProject(null)}
+                  onClick={closeProject}
                   aria-label="Close modal"
                   className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer"
                 >
@@ -338,7 +370,7 @@ export function ProjectsShowcase({ projects, githubProfileUrl }: ProjectsShowcas
                 {selectedProject.metrics.map((m) => (
                   <div key={m.label} className="flex sm:block items-center justify-between gap-2">
                     <div className="text-xs text-[var(--text-muted)]">{m.label}</div>
-                    <div className="font-mono-tabular text-sm sm:text-base font-semibold text-amber-500 sm:mt-0.5">
+                    <div className="font-mono-tabular text-sm sm:text-base font-semibold text-[var(--accent-amber)] sm:mt-0.5">
                       {m.value}
                     </div>
                   </div>

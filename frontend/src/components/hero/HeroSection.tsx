@@ -10,14 +10,16 @@ interface HeroSectionProps {
   theme: "dark" | "light"
 }
 
+const DESKTOP_POINTER_QUERY = "(min-width: 1024px) and (hover: hover) and (pointer: fine)";
+
 export function HeroSection({ data, theme }: HeroSectionProps) {
   const [usePointerCanvas, setUsePointerCanvas] = useState<boolean>(() => {
     if (typeof window === "undefined") return true;
-    return window.matchMedia("(min-width: 768px) and (hover: hover)").matches;
+    return window.matchMedia(DESKTOP_POINTER_QUERY).matches;
   });
 
   useEffect(() => {
-    const mq = window.matchMedia("(min-width: 768px) and (hover: hover)");
+    const mq = window.matchMedia(DESKTOP_POINTER_QUERY);
     const onChange = () => setUsePointerCanvas(mq.matches);
     onChange();
     mq.addEventListener("change", onChange);
@@ -25,7 +27,7 @@ export function HeroSection({ data, theme }: HeroSectionProps) {
   }, []);
 
   return (
-    <section id="overview" className="relative pt-24 sm:pt-36 pb-12 sm:pb-24">
+    <section id="overview" className="relative pt-24 sm:pt-32 lg:pt-36 pb-12 sm:pb-20">
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
           <div className="lg:col-span-7 min-w-0 space-y-5 sm:space-y-6">
@@ -34,9 +36,9 @@ export function HeroSection({ data, theme }: HeroSectionProps) {
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.45, ease: "easeOut" }}
-              className="inline-flex items-start sm:items-center gap-2.5 rounded-2xl sm:rounded-full border border-emerald-500/40 bg-emerald-500/10 px-3.5 py-2 sm:py-1.5 text-xs font-medium text-[var(--text-primary)] hover:border-emerald-500/70 transition-colors leading-snug"
+              className="inline-flex min-h-9 items-start sm:items-center gap-2.5 rounded-2xl sm:rounded-full border border-emerald-500/45 bg-emerald-500/10 px-3.5 py-2 text-xs font-medium text-[var(--text-primary)] hover:border-emerald-500/75 transition-colors leading-snug"
             >
-              <span className="mt-1 sm:mt-0 h-2 w-2 rounded-full bg-emerald-400 animate-pulse shrink-0" />
+              <span className="mt-1 sm:mt-0 h-2 w-2 rounded-full bg-emerald-500 animate-pulse shrink-0" />
               <span>{data.availabilityBadge}</span>
             </motion.a>
 
@@ -51,7 +53,9 @@ export function HeroSection({ data, theme }: HeroSectionProps) {
               </p>
               <h1 className="text-4xl sm:text-6xl font-semibold tracking-tight leading-[1.05]">
                 {data.firstName}{" "}
-                <span className="font-serif-display italic font-normal text-amber-500">{data.lastName}</span>
+                <span className="font-serif-display italic font-normal text-[var(--accent-amber)]">
+                  {data.lastName}
+                </span>
               </h1>
               <p className="font-serif-display text-2xl sm:text-3xl text-[var(--text-secondary)] leading-snug pt-0.5">
                 {data.heroHeadline}
@@ -87,7 +91,7 @@ export function HeroSection({ data, theme }: HeroSectionProps) {
                 href="#contact"
                 className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-4 sm:px-5 py-2.5 text-xs sm:text-sm font-medium text-[var(--text-primary)] hover:bg-[var(--bg-subtle)] transition-colors"
               >
-                <Briefcase className="h-4 w-4 text-emerald-400 shrink-0" />
+                <Briefcase className="h-4 w-4 text-[var(--accent-emerald)] shrink-0" />
                 <span>Internships</span>
               </motion.a>
 
@@ -96,7 +100,7 @@ export function HeroSection({ data, theme }: HeroSectionProps) {
                 href="#lab"
                 className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)]/70 px-4 py-2.5 text-xs sm:text-sm font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors"
               >
-                <FlaskConical className="h-4 w-4 text-sky-400 shrink-0" />
+                <FlaskConical className="h-4 w-4 text-[var(--accent-cyan)] shrink-0" />
                 <span>Interactive Lab</span>
               </motion.a>
             </motion.div>
@@ -116,7 +120,7 @@ export function HeroSection({ data, theme }: HeroSectionProps) {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, delay: 0.28 }}
-          className="mt-8 sm:mt-10 grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4"
+          className="mt-8 sm:mt-10 grid grid-cols-1 lg:grid-cols-3 gap-3 sm:gap-4"
         >
           {data.heroStats.map((stat) => (
             <a
@@ -128,7 +132,7 @@ export function HeroSection({ data, theme }: HeroSectionProps) {
                 <p className="text-[11px] sm:text-xs text-[var(--text-muted)] uppercase tracking-wider">{stat.label}</p>
                 <p className="mt-0.5 sm:mt-1 text-sm font-medium text-[var(--text-primary)] truncate">{stat.value}</p>
               </div>
-              <span className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-2.5 py-1.5 font-mono-tabular text-xs text-amber-500 shrink-0">
+              <span className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-2.5 py-1.5 font-mono-tabular text-xs font-medium text-[var(--accent-amber)] shrink-0">
                 {stat.symbol}
               </span>
             </a>

@@ -42,7 +42,7 @@ def test_bayesian_ab_symmetry_and_dominance() -> None:
     assert equal_res.status_code == 200
     equal_body = equal_res.json()
     assert 0.47 <= equal_body["prob_b_beats_a"] <= 0.53
-    assert len(equal_body["density_grid"]) == 120
+    assert len(equal_body["density_grid"]) == 160
 
     strong_res = client.post(
         "/api/v1/stats/bayesian-ab",
@@ -61,6 +61,27 @@ def test_bayesian_ab_symmetry_and_dominance() -> None:
     strong_body = strong_res.json()
     assert strong_body["prob_b_beats_a"] > 0.999
     assert strong_body["diff_ci_low"] > 0.07
+
+
+def test_bayesian_ab_high_conversion_corner_preserves_grid_resolution() -> None:
+    res = client.post(
+        "/api/v1/stats/bayesian-ab",
+        json={
+            "prior_alpha": 25.0,
+            "prior_beta": 1.0,
+            "trials_a": 800,
+            "successes_a": 796,
+            "trials_b": 800,
+            "successes_b": 799,
+            "draws": 8000,
+            "seed": 19,
+        },
+    )
+    assert res.status_code == 200
+    grid = res.json()["density_grid"]
+    peak_b = max(pt["posterior_b"] for pt in grid)
+    active_pts = sum(1 for pt in grid if pt["posterior_a"] > peak_b * 0.05 or pt["posterior_b"] > peak_b * 0.05)
+    assert active_pts >= 25
 
 
 def test_bayesian_ab_rejects_impossible_counts() -> None:

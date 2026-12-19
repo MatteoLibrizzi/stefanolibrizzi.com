@@ -3,15 +3,15 @@
 :root {
   --bg-primary: #f6f4ee;
   --bg-elevated: #ffffff;
-  --bg-subtle: #ede9df;
+  --bg-subtle: #ebe6da;
   --text-primary: #12151c;
-  --text-secondary: #4a5162;
-  --text-muted: #767e91;
-  --border-subtle: rgba(18, 21, 28, 0.11);
-  --border-strong: rgba(18, 21, 28, 0.22);
-  --accent-amber: #d97706;
-  --accent-cyan: #0284c7;
-  --accent-emerald: #059669;
+  --text-secondary: #3e4556;
+  --text-muted: #555d70;
+  --border-subtle: rgba(18, 21, 28, 0.12);
+  --border-strong: rgba(18, 21, 28, 0.24);
+  --accent-amber: #9a3412;
+  --accent-cyan: #0369a1;
+  --accent-emerald: #047857;
   --grid-line: rgba(18, 21, 28, 0.045);
 }
 
@@ -20,11 +20,11 @@ html.dark {
   --bg-elevated: #10141d;
   --bg-subtle: #161b27;
   --text-primary: #f3f1ea;
-  --text-secondary: #a8b0c2;
-  --text-muted: #6c7489;
+  --text-secondary: #b2bad0;
+  --text-muted: #8b95ad;
   --border-subtle: rgba(243, 241, 234, 0.09);
   --border-strong: rgba(243, 241, 234, 0.2);
-  --accent-amber: #f59e0b;
+  --accent-amber: #fbbf24;
   --accent-cyan: #38bdf8;
   --accent-emerald: #34d399;
   --grid-line: rgba(243, 241, 234, 0.035);
@@ -74,6 +74,6 @@ body {
 }
 
 input[type="range"] {
-  min-height: 28px;
+  min-height: 36px;
   touch-action: pan-y;
 }

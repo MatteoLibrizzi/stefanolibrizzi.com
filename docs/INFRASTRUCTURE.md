@@ -24,7 +24,7 @@ This stack runs in AWS (`eu-west-2`) and is defined in `infra/lib/portfolio-stac
 
 `bin/portfolio.ts` includes a companion `StefanoPortfolioCert` stack (`us-east-1`) and Route 53 `A`/`AAAA` Alias records:
 
-1. Once `stefanolibrizzi.com` has a Route 53 Hosted Zone ID, set GitHub Repository Variables `CUSTOM_DOMAIN_NAME=stefanolibrizzi.com` and `HOSTED_ZONE_ID=<zone-id>` (and mirror both in `~/.config/stefanolibrizzi/deploy.env` for local CLI runs).
+1. Once `stefanolibrizzi.com` has a Route 53 Hosted Zone ID, update GitHub Repository Secrets `CUSTOM_DOMAIN_NAME=stefanolibrizzi.com`, `HOSTED_ZONE_NAME=stefanolibrizzi.com`, `HOSTED_ZONE_ID=<zone-id>`, and clear `ACM_CERTIFICATE_ARN` (mirroring them in `~/.config/stefanolibrizzi/deploy.env` for local CLI runs).
 2. Run the `Deploy Infrastructure (CDK)` workflow and approve it in `cdk-approval`. The workflow creates and DNS-validates the `us-east-1` ACM certificate (`StefanoPortfolioCert`), attaches `stefanolibrizzi.com` and `www.stefanolibrizzi.com` to CloudFront, and creates the Route 53 `A` and `AAAA` Alias records.
 
 ## Full Teardown

@@ -21,7 +21,6 @@ concurrency:
 jobs:
   deploy:
     name: Build & Publish UI + API
-    if: ${{ vars.APP_DEPLOY_ROLE_ARN != '' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -54,36 +53,46 @@ jobs:
       - name: Configure AWS credentials (AppDeployRole)
         uses: aws-actions/configure-aws-credentials@v4
         with:
-          role-to-assume: ${{ vars.APP_DEPLOY_ROLE_ARN }}
+          role-to-assume: ${{ secrets.APP_DEPLOY_ROLE_ARN }}
           aws-region: eu-west-2
 
       - name: Sync static assets to S3
+        env:
+          SITE_BUCKET_NAME: ${{ secrets.SITE_BUCKET_NAME }}
         run: |
-          aws s3 sync frontend/dist "s3://${{ vars.SITE_BUCKET_NAME }}/site" \
+          aws s3 sync frontend/dist "s3://${SITE_BUCKET_NAME}/site" \
             --delete \
             --exclude "index.html" \
             --cache-control "public, max-age=31536000, immutable"
-          aws s3 cp frontend/dist/index.html "s3://${{ vars.SITE_BUCKET_NAME }}/site/index.html" \
+          aws s3 cp frontend/dist/index.html "s3://${SITE_BUCKET_NAME}/site/index.html" \
             --cache-control "public, max-age=0, must-revalidate" \
             --content-type "text/html; charset=utf-8"
 
       - name: Upload and activate FastAPI Lambda code
+        env:
+          SITE_BUCKET_NAME: ${{ secrets.SITE_BUCKET_NAME }}
+          API_FUNCTION_NAME: ${{ secrets.API_FUNCTION_NAME }}
         run: |
-          aws s3 cp backend/dist/lambda.zip "s3://${{ vars.SITE_BUCKET_NAME }}/lambda/latest.zip"
+          aws s3 cp backend/dist/lambda.zip "s3://${SITE_BUCKET_NAME}/lambda/latest.zip"
           aws lambda update-function-code \
-            --function-name "${{ vars.API_FUNCTION_NAME }}" \
-            --s3-bucket "${{ vars.SITE_BUCKET_NAME }}" \
+            --function-name "${API_FUNCTION_NAME}" \
+            --s3-bucket "${SITE_BUCKET_NAME}" \
             --s3-key "lambda/latest.zip" >/dev/null
-          aws lambda wait function-updated --function-name "${{ vars.API_FUNCTION_NAME }}"
+          aws lambda wait function-updated --function-name "${API_FUNCTION_NAME}"
 
       - name: Invalidate CloudFront cache
+        env:
+          CLOUDFRONT_DISTRIBUTION_ID: ${{ secrets.CLOUDFRONT_DISTRIBUTION_ID }}
         run: |
           aws cloudfront create-invalidation \
-            --distribution-id "${{ vars.CLOUDFRONT_DISTRIBUTION_ID }}" \
+            --distribution-id "${CLOUDFRONT_DISTRIBUTION_ID}" \
             --paths "/index.html" "/*" >/dev/null
 
       - name: Smoke-check live API health
-        if: ${{ vars.WEBSITE_URL != '' }}
+        env:
+          WEBSITE_URL: ${{ secrets.WEBSITE_URL }}
         run: |
-          curl --fail --silent --show-error --retry 4 --retry-delay 3 "${{ vars.WEBSITE_URL }}/api/v1/health"
-          echo ""
+          if [[ -n "${WEBSITE_URL}" ]]; then
+            curl --fail --silent --show-error --retry 6 --retry-delay 4 "${WEBSITE_URL}/api/v1/health"
+            echo ""
+          fi

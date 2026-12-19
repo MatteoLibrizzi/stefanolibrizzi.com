@@ -5,7 +5,6 @@ on:
     branches: [main]
     paths:
       - "infra/**"
-      - ".github/workflows/deploy-infra.yml"
   workflow_dispatch:
 
 permissions:
@@ -19,7 +18,6 @@ concurrency:
 jobs:
   diff:
     name: Preview CDK Diff
-    if: ${{ vars.CDK_DIFF_ROLE_ARN != '' }}
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -39,25 +37,25 @@ jobs:
       - name: Configure read-only AWS credentials (CdkDiffRole)
         uses: aws-actions/configure-aws-credentials@v4
         with:
-          role-to-assume: ${{ vars.CDK_DIFF_ROLE_ARN }}
+          role-to-assume: ${{ secrets.CDK_DIFF_ROLE_ARN }}
           aws-region: eu-west-2
 
       - name: Render CloudFormation diff to Job Summary
         env:
-          AWS_EXPECTED_ACCOUNT: ${{ vars.AWS_ACCOUNT_ID }}
-          CDK_DEFAULT_ACCOUNT: ${{ vars.AWS_ACCOUNT_ID }}
+          AWS_EXPECTED_ACCOUNT: ${{ secrets.AWS_ACCOUNT_ID }}
+          CDK_DEFAULT_ACCOUNT: ${{ secrets.AWS_ACCOUNT_ID }}
           CDK_DEFAULT_REGION: eu-west-2
           GITHUB_REPO: ${{ github.repository }}
-          EXISTING_GITHUB_OIDC_ARN: ${{ vars.EXISTING_GITHUB_OIDC_ARN }}
-          CUSTOM_DOMAIN_NAME: ${{ vars.CUSTOM_DOMAIN_NAME }}
-          HOSTED_ZONE_ID: ${{ vars.HOSTED_ZONE_ID }}
-          HOSTED_ZONE_NAME: ${{ vars.HOSTED_ZONE_NAME }}
-          ACM_CERTIFICATE_ARN: ${{ vars.ACM_CERTIFICATE_ARN }}
+          EXISTING_GITHUB_OIDC_ARN: ${{ secrets.EXISTING_GITHUB_OIDC_ARN }}
+          CUSTOM_DOMAIN_NAME: ${{ secrets.CUSTOM_DOMAIN_NAME }}
+          HOSTED_ZONE_ID: ${{ secrets.HOSTED_ZONE_ID }}
+          HOSTED_ZONE_NAME: ${{ secrets.HOSTED_ZONE_NAME }}
+          ACM_CERTIFICATE_ARN: ${{ secrets.ACM_CERTIFICATE_ARN }}
         run: |
           {
             echo "### Proposed CDK Infrastructure Changes"
             echo '```text'
-            npx --no-install cdk diff --method=template 2>&1 || true
+            npx --no-install cdk diff StefanoPortfolio --method=template 2>&1 || true
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
 
@@ -83,20 +81,20 @@ jobs:
       - name: Configure AWS credentials (CdkDeployRole)
         uses: aws-actions/configure-aws-credentials@v4
         with:
-          role-to-assume: ${{ vars.CDK_DEPLOY_ROLE_ARN }}
+          role-to-assume: ${{ secrets.CDK_DEPLOY_ROLE_ARN }}
           aws-region: eu-west-2
 
       - name: Apply CDK stack
         env:
-          AWS_EXPECTED_ACCOUNT: ${{ vars.AWS_ACCOUNT_ID }}
-          CDK_DEFAULT_ACCOUNT: ${{ vars.AWS_ACCOUNT_ID }}
+          AWS_EXPECTED_ACCOUNT: ${{ secrets.AWS_ACCOUNT_ID }}
+          CDK_DEFAULT_ACCOUNT: ${{ secrets.AWS_ACCOUNT_ID }}
           CDK_DEFAULT_REGION: eu-west-2
           GITHUB_REPO: ${{ github.repository }}
-          EXISTING_GITHUB_OIDC_ARN: ${{ vars.EXISTING_GITHUB_OIDC_ARN }}
-          CUSTOM_DOMAIN_NAME: ${{ vars.CUSTOM_DOMAIN_NAME }}
-          HOSTED_ZONE_ID: ${{ vars.HOSTED_ZONE_ID }}
-          HOSTED_ZONE_NAME: ${{ vars.HOSTED_ZONE_NAME }}
-          ACM_CERTIFICATE_ARN: ${{ vars.ACM_CERTIFICATE_ARN }}
+          EXISTING_GITHUB_OIDC_ARN: ${{ secrets.EXISTING_GITHUB_OIDC_ARN }}
+          CUSTOM_DOMAIN_NAME: ${{ secrets.CUSTOM_DOMAIN_NAME }}
+          HOSTED_ZONE_ID: ${{ secrets.HOSTED_ZONE_ID }}
+          HOSTED_ZONE_NAME: ${{ secrets.HOSTED_ZONE_NAME }}
+          ACM_CERTIFICATE_ARN: ${{ secrets.ACM_CERTIFICATE_ARN }}
           BUDGET_ALERT_EMAIL: ${{ secrets.BUDGET_ALERT_EMAIL }}
         run: |
           if [[ -n "${CUSTOM_DOMAIN_NAME:-}" && -n "${HOSTED_ZONE_ID:-}" && -z "${ACM_CERTIFICATE_ARN:-}" ]]; then
@@ -107,11 +105,14 @@ jobs:
           npx --no-install cdk deploy StefanoPortfolio --require-approval never
 
       - name: Re-apply latest FastAPI bundle if present
+        env:
+          SITE_BUCKET_NAME: ${{ secrets.SITE_BUCKET_NAME }}
+          API_FUNCTION_NAME: ${{ secrets.API_FUNCTION_NAME }}
         run: |
-          if aws s3 ls "s3://${{ vars.SITE_BUCKET_NAME }}/lambda/latest.zip" >/dev/null 2>&1; then
+          if aws s3 ls "s3://${SITE_BUCKET_NAME}/lambda/latest.zip" >/dev/null 2>&1; then
             aws lambda update-function-code \
-              --function-name "${{ vars.API_FUNCTION_NAME }}" \
-              --s3-bucket "${{ vars.SITE_BUCKET_NAME }}" \
+              --function-name "${API_FUNCTION_NAME}" \
+              --s3-bucket "${SITE_BUCKET_NAME}" \
               --s3-key "lambda/latest.zip" >/dev/null
-            aws lambda wait function-updated --function-name "${{ vars.API_FUNCTION_NAME }}"
+            aws lambda wait function-updated --function-name "${API_FUNCTION_NAME}"
           fi

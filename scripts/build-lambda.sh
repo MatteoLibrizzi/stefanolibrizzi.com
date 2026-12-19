@@ -11,6 +11,7 @@ mkdir -p "$BUILD_DIR" "$(dirname "$DIST_ZIP")"
 
 if command -v uv >/dev/null 2>&1; then
   UV_NO_CONFIG=1 UV_INDEX_URL="https://pypi.org/simple" uv pip install \
+    --python 3.12 \
     --python-platform aarch64-manylinux2014 \
     --python-version 3.12 \
     --only-binary :all: \

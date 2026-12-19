@@ -7,6 +7,8 @@ import * as origins from "aws-cdk-lib/aws-cloudfront-origins";
 import * as iam from "aws-cdk-lib/aws-iam";
 import * as lambda from "aws-cdk-lib/aws-lambda";
 import * as logs from "aws-cdk-lib/aws-logs";
+import * as route53 from "aws-cdk-lib/aws-route53";
+import * as targets from "aws-cdk-lib/aws-route53-targets";
 import * as s3 from "aws-cdk-lib/aws-s3";
 import { Construct } from "constructs";
 
@@ -16,6 +18,7 @@ export interface PortfolioSettings {
   existingGithubOidcProviderArn?: string
   domainName?: string
   certificateArn?: string
+  hostedZoneId?: string
   budgetAlertEmail?: string
 }
 
@@ -207,6 +210,21 @@ export class PortfolioStack extends Stack {
       },
     });
 
+    if (hasCustomDomain && settings.hostedZoneId) {
+      const zone = route53.HostedZone.fromHostedZoneAttributes(this, "PortfolioHostedZone", {
+        hostedZoneId: settings.hostedZoneId,
+        zoneName: settings.domainName!,
+      });
+      const cfTarget = route53.RecordTarget.fromAlias(new targets.CloudFrontTarget(distribution));
+      for (const [suffix, host] of [
+        ["Apex", settings.domainName!],
+        ["Www", `www.${settings.domainName!}`],
+      ] as const) {
+        new route53.ARecord(this, `AliasA${suffix}`, { zone, recordName: host, target: cfTarget });
+        new route53.AaaaRecord(this, `AliasAaaa${suffix}`, { zone, recordName: host, target: cfTarget });
+      }
+    }
+
     const oidcProviderArn =
       settings.existingGithubOidcProviderArn ??
       new iam.CfnOIDCProvider(this, "GithubOidcProvider", {
@@ -278,7 +296,10 @@ export class PortfolioStack extends Stack {
           "cloudformation:ListStackResources",
           "cloudformation:DescribeStackEvents",
         ],
-        resources: [`arn:aws:cloudformation:${this.region}:${this.account}:stack/${this.stackName}/*`],
+        resources: [
+          `arn:aws:cloudformation:${this.region}:${this.account}:stack/${this.stackName}/*`,
+          `arn:aws:cloudformation:us-east-1:${this.account}:stack/StefanoPortfolioCert/*`,
+        ],
       }),
     );
 
@@ -299,7 +320,10 @@ export class PortfolioStack extends Stack {
     cdkDeployRole.addToPolicy(
       new iam.PolicyStatement({
         actions: ["cloudformation:*"],
-        resources: [`arn:aws:cloudformation:${this.region}:${this.account}:stack/${this.stackName}/*`],
+        resources: [
+          `arn:aws:cloudformation:${this.region}:${this.account}:stack/${this.stackName}/*`,
+          `arn:aws:cloudformation:us-east-1:${this.account}:stack/StefanoPortfolioCert/*`,
+        ],
       }),
     );
     cdkDeployRole.addToPolicy(
@@ -312,6 +336,13 @@ export class PortfolioStack extends Stack {
           "logs:*",
           "budgets:*",
           "acm:DescribeCertificate",
+          "acm:RequestCertificate",
+          "acm:DeleteCertificate",
+          "acm:AddTagsToCertificate",
+          "route53:GetHostedZone",
+          "route53:ChangeResourceRecordSets",
+          "route53:GetChange",
+          "route53:ListResourceRecordSets",
           "iam:GetRole",
           "iam:CreateRole",
           "iam:DeleteRole",

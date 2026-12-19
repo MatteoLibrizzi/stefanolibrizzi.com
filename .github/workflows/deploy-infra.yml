@@ -19,6 +19,7 @@ concurrency:
 jobs:
   diff:
     name: Preview CDK Diff
+    if: ${{ vars.CDK_DIFF_ROLE_ARN != '' }}
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -49,6 +50,7 @@ jobs:
           GITHUB_REPO: ${{ github.repository }}
           EXISTING_GITHUB_OIDC_ARN: ${{ vars.EXISTING_GITHUB_OIDC_ARN }}
           CUSTOM_DOMAIN_NAME: ${{ vars.CUSTOM_DOMAIN_NAME }}
+          HOSTED_ZONE_ID: ${{ vars.HOSTED_ZONE_ID }}
           ACM_CERTIFICATE_ARN: ${{ vars.ACM_CERTIFICATE_ARN }}
         run: |
           {
@@ -91,9 +93,16 @@ jobs:
           GITHUB_REPO: ${{ github.repository }}
           EXISTING_GITHUB_OIDC_ARN: ${{ vars.EXISTING_GITHUB_OIDC_ARN }}
           CUSTOM_DOMAIN_NAME: ${{ vars.CUSTOM_DOMAIN_NAME }}
+          HOSTED_ZONE_ID: ${{ vars.HOSTED_ZONE_ID }}
           ACM_CERTIFICATE_ARN: ${{ vars.ACM_CERTIFICATE_ARN }}
           BUDGET_ALERT_EMAIL: ${{ secrets.BUDGET_ALERT_EMAIL }}
-        run: npx --no-install cdk deploy --require-approval never
+        run: |
+          if [[ -n "${CUSTOM_DOMAIN_NAME:-}" && -n "${HOSTED_ZONE_ID:-}" && -z "${ACM_CERTIFICATE_ARN:-}" ]]; then
+            npx --no-install cdk deploy StefanoPortfolioCert --require-approval never
+            ACM_CERTIFICATE_ARN=$(aws cloudformation describe-stacks --region us-east-1 --stack-name StefanoPortfolioCert --query "Stacks[0].Outputs[?OutputKey=='CertificateArn'].OutputValue" --output text)
+            export ACM_CERTIFICATE_ARN
+          fi
+          npx --no-install cdk deploy StefanoPortfolio --require-approval never
 
       - name: Re-apply latest FastAPI bundle if present
         run: |

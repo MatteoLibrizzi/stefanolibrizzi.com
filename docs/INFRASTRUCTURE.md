@@ -20,14 +20,12 @@ This stack runs in AWS (`eu-west-2`) and is defined in `infra/lib/portfolio-stac
    - Job 2 (`deploy`) targets the `cdk-approval` GitHub Environment and waits for `MatteoLibrizzi` to click **Approve and deploy** before GitHub mints the OIDC token accepted by `GithubCdkDeployRole`.
    - Invite Stefano to the repository with **Write** permission (not Admin) so Environment reviewer rules remain locked.
 
-## Connecting `stefanolibrizzi.com` Later
+## Connecting `stefanolibrizzi.com` on Route 53
 
-CloudFront requires custom-domain TLS certificates in `us-east-1`:
+`bin/portfolio.ts` includes a companion `StefanoPortfolioCert` stack (`us-east-1`) and Route 53 `A`/`AAAA` Alias records:
 
-1. Request a public ACM certificate in **`us-east-1`** for `stefanolibrizzi.com` and `www.stefanolibrizzi.com`, and complete DNS CNAME validation at your domain registrar.
-2. Set GitHub Repository Variables `CUSTOM_DOMAIN_NAME=stefanolibrizzi.com` and `ACM_CERTIFICATE_ARN=<us-east-1-cert-arn>` (and mirror them in `~/.config/stefanolibrizzi/deploy.env` for local CLI runs).
-3. Run the `Deploy Infrastructure (CDK)` workflow (or `./infra/cdk.sh deploy`) and approve it.
-4. Point `stefanolibrizzi.com` (`ALIAS` / `ANAME` / flattened `CNAME`) and `www.stefanolibrizzi.com` (`CNAME`) to the `WebsiteUrl` CloudFront domain.
+1. Once `stefanolibrizzi.com` has a Route 53 Hosted Zone ID, set GitHub Repository Variables `CUSTOM_DOMAIN_NAME=stefanolibrizzi.com` and `HOSTED_ZONE_ID=<zone-id>` (and mirror both in `~/.config/stefanolibrizzi/deploy.env` for local CLI runs).
+2. Run the `Deploy Infrastructure (CDK)` workflow and approve it in `cdk-approval`. The workflow creates and DNS-validates the `us-east-1` ACM certificate (`StefanoPortfolioCert`), attaches `stefanolibrizzi.com` and `www.stefanolibrizzi.com` to CloudFront, and creates the Route 53 `A` and `AAAA` Alias records.
 
 ## Full Teardown
 

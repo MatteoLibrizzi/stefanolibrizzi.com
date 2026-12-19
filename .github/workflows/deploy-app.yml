@@ -21,6 +21,7 @@ concurrency:
 jobs:
   deploy:
     name: Build & Publish UI + API
+    if: ${{ vars.APP_DEPLOY_ROLE_ARN != '' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

@@ -1,0 +1,106 @@
+name: Deploy Infrastructure (CDK)
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "infra/**"
+      - ".github/workflows/deploy-infra.yml"
+  workflow_dispatch:
+
+permissions:
+  id-token: write
+  contents: read
+
+concurrency:
+  group: deploy-infra-main
+  cancel-in-progress: false
+
+jobs:
+  diff:
+    name: Preview CDK Diff
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: infra
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: infra/package-lock.json
+
+      - run: npm ci
+      - run: npm run check
+
+      - name: Configure read-only AWS credentials (CdkDiffRole)
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.CDK_DIFF_ROLE_ARN }}
+          aws-region: eu-west-2
+
+      - name: Render CloudFormation diff to Job Summary
+        env:
+          AWS_EXPECTED_ACCOUNT: ${{ vars.AWS_ACCOUNT_ID }}
+          CDK_DEFAULT_ACCOUNT: ${{ vars.AWS_ACCOUNT_ID }}
+          CDK_DEFAULT_REGION: eu-west-2
+          GITHUB_REPO: ${{ github.repository }}
+          EXISTING_GITHUB_OIDC_ARN: ${{ vars.EXISTING_GITHUB_OIDC_ARN }}
+          CUSTOM_DOMAIN_NAME: ${{ vars.CUSTOM_DOMAIN_NAME }}
+          ACM_CERTIFICATE_ARN: ${{ vars.ACM_CERTIFICATE_ARN }}
+        run: |
+          {
+            echo "### Proposed CDK Infrastructure Changes"
+            echo '```text'
+            npx --no-install cdk diff --method=template 2>&1 || true
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  deploy:
+    name: Approve & Apply CDK Stack
+    needs: diff
+    runs-on: ubuntu-latest
+    environment: cdk-approval
+    defaults:
+      run:
+        working-directory: infra
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: infra/package-lock.json
+
+      - run: npm ci
+
+      - name: Configure AWS credentials (CdkDeployRole)
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.CDK_DEPLOY_ROLE_ARN }}
+          aws-region: eu-west-2
+
+      - name: Apply CDK stack
+        env:
+          AWS_EXPECTED_ACCOUNT: ${{ vars.AWS_ACCOUNT_ID }}
+          CDK_DEFAULT_ACCOUNT: ${{ vars.AWS_ACCOUNT_ID }}
+          CDK_DEFAULT_REGION: eu-west-2
+          GITHUB_REPO: ${{ github.repository }}
+          EXISTING_GITHUB_OIDC_ARN: ${{ vars.EXISTING_GITHUB_OIDC_ARN }}
+          CUSTOM_DOMAIN_NAME: ${{ vars.CUSTOM_DOMAIN_NAME }}
+          ACM_CERTIFICATE_ARN: ${{ vars.ACM_CERTIFICATE_ARN }}
+          BUDGET_ALERT_EMAIL: ${{ secrets.BUDGET_ALERT_EMAIL }}
+        run: npx --no-install cdk deploy --require-approval never
+
+      - name: Re-apply latest FastAPI bundle if present
+        run: |
+          if aws s3 ls "s3://${{ vars.SITE_BUCKET_NAME }}/lambda/latest.zip" >/dev/null 2>&1; then
+            aws lambda update-function-code \
+              --function-name "${{ vars.API_FUNCTION_NAME }}" \
+              --s3-bucket "${{ vars.SITE_BUCKET_NAME }}" \
+              --s3-key "lambda/latest.zip" >/dev/null
+            aws lambda wait function-updated --function-name "${{ vars.API_FUNCTION_NAME }}"
+          fi

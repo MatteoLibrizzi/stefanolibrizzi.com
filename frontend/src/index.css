@@ -1,0 +1,63 @@
+@import "tailwindcss";
+
+:root {
+  --bg-primary: #f6f4ee;
+  --bg-elevated: #ffffff;
+  --bg-subtle: #ede9df;
+  --text-primary: #12151c;
+  --text-secondary: #4a5162;
+  --text-muted: #767e91;
+  --border-subtle: rgba(18, 21, 28, 0.11);
+  --border-strong: rgba(18, 21, 28, 0.22);
+  --accent-amber: #d97706;
+  --accent-cyan: #0284c7;
+  --accent-emerald: #059669;
+  --grid-line: rgba(18, 21, 28, 0.045);
+}
+
+html.dark {
+  --bg-primary: #090b10;
+  --bg-elevated: #10141d;
+  --bg-subtle: #161b27;
+  --text-primary: #f3f1ea;
+  --text-secondary: #a8b0c2;
+  --text-muted: #6c7489;
+  --border-subtle: rgba(243, 241, 234, 0.09);
+  --border-strong: rgba(243, 241, 234, 0.2);
+  --accent-amber: #f59e0b;
+  --accent-cyan: #38bdf8;
+  --accent-emerald: #34d399;
+  --grid-line: rgba(243, 241, 234, 0.035);
+}
+
+html {
+  scroll-behavior: smooth;
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+  font-family: "Plus Jakarta Sans Variable", -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+  overflow-x: hidden;
+  transition: background-color 240ms ease, color 240ms ease;
+}
+
+.font-serif-display {
+  font-family: "Instrument Serif", Georgia, serif;
+}
+
+.font-mono-tabular {
+  font-family: "JetBrains Mono Variable", ui-monospace, SFMono-Regular, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.bg-coordinate-grid {
+  background-image:
+    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+  background-size: 56px 56px;
+}

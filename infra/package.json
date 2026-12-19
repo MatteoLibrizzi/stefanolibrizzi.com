@@ -1,0 +1,21 @@
+{
+  "name": "stefano-portfolio-infra",
+  "private": true,
+  "version": "0.1.0",
+  "scripts": {
+    "check": "tsc --noEmit",
+    "synth": "./cdk.sh synth",
+    "synth:ci": "CDK_OFFLINE_SYNTH=1 npx --no-install cdk synth",
+    "diff": "./cdk.sh diff --method=template",
+    "deploy": "./cdk.sh deploy",
+    "destroy": "./cdk.sh destroy"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.3",
+    "aws-cdk": "^2.1014.0",
+    "aws-cdk-lib": "^2.196.0",
+    "constructs": "^10.4.2",
+    "tsx": "^4.19.4",
+    "typescript": "^5.8.3"
+  }
+}

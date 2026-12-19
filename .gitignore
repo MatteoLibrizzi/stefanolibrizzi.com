@@ -1,0 +1,30 @@
+# OS & Editor
+.DS_Store
+.idea/
+.vscode/
+
+# Node & Frontend / CDK
+node_modules/
+*.tsbuildinfo
+frontend/dist/
+infra/cdk.out/
+infra/*.js
+infra/*.d.ts
+!infra/jest.config.js
+
+# Python & Backend
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+dist/
+build/
+*.egg-info/
+
+# Local secrets & runtime state
+.env
+.env.*
+!.env.example
+*.pem
+var/

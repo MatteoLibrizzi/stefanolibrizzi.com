@@ -5,9 +5,9 @@ on:
     branches: [main]
     paths:
       - "frontend/**"
-      - "!frontend/**/*.md"
+      - "!frontend/README.md"
       - "backend/**"
-      - "!backend/**/*.md"
+      - "!backend/README.md"
       - "scripts/build-lambda.sh"
       - ".github/workflows/deploy-app.yml"
   workflow_dispatch:

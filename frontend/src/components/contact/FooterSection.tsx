@@ -13,12 +13,14 @@ export function FooterSection({ data }: FooterSectionProps) {
           <div className="space-y-3.5 max-w-xl">
             <div className="inline-flex items-center gap-2 rounded-full border border-emerald-500/40 bg-emerald-500/10 px-3 py-1 font-mono-tabular text-[11px] text-emerald-400">
               <Briefcase className="h-3.5 w-3.5" />
-              <span>Seeking an Internship</span>
+              <span>{data.internshipWindow} · Summer 2027 Internship</span>
             </div>
             <h2 className="text-3xl sm:text-4xl font-semibold tracking-tight">
-              Looking for a{" "}
-              <span className="font-serif-display italic font-normal text-amber-500">statistics or data science</span>{" "}
-              intern?
+              Hiring for{" "}
+              <span className="font-serif-display italic font-normal text-amber-500">
+                Data Science, ML, or Quant Research
+              </span>
+              ?
             </h2>
             <p className="text-sm sm:text-base text-[var(--text-secondary)] leading-relaxed">
               {data.internshipBanner}

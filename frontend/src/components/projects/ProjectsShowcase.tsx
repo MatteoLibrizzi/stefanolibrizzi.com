@@ -12,44 +12,49 @@ function MotifGraphic({ motif }: { motif: ChartMotif }) {
   if (motif === "ternary") {
     return (
       <svg viewBox="0 0 120 64" className="h-12 w-28 overflow-visible shrink-0">
-        <polygon
-          points="60,6 16,58 104,58"
-          fill="none"
-          stroke="currentColor"
-          strokeOpacity="0.28"
-          strokeWidth="1.5"
-        />
+        <polygon points="60,6 16,58 104,58" fill="none" stroke="currentColor" strokeOpacity="0.28" strokeWidth="1.5" />
         <circle cx="58" cy="27" r="6" fill="rgba(248, 113, 113, 0.72)" />
         <circle cx="51" cy="40" r="6.5" fill="rgba(52, 211, 153, 0.72)" />
         <circle cx="67" cy="39" r="5.5" fill="rgba(56, 189, 248, 0.75)" />
       </svg>
     );
   }
-  if (motif === "posterior") {
+  if (motif === "conformal") {
     return (
-      <svg viewBox="0 0 180 56" className="h-12 w-36 overflow-visible shrink-0">
-        <path d="M4 50 C35 50, 48 12, 74 12 C100 12, 112 50, 174 50" fill="none" stroke="#38BDF8" strokeWidth="2" />
-        <path d="M4 50 C52 50, 74 6, 106 6 C138 6, 150 50, 176 50" fill="none" stroke="#F59E0B" strokeWidth="2.2" />
+      <svg viewBox="0 0 160 56" className="h-12 w-32 overflow-visible shrink-0">
+        <path
+          d="M8 42 C42 38, 84 14, 152 10 L152 28 C84 30, 42 48, 8 52 Z"
+          fill="rgba(56, 189, 248, 0.2)"
+        />
+        <path d="M8 47 C42 43, 84 22, 152 19" fill="none" stroke="#38BDF8" strokeWidth="2.2" />
+        <circle cx="44" cy="41" r="2.5" fill="#F59E0B" />
+        <circle cx="88" cy="26" r="2.5" fill="#F59E0B" />
+        <circle cx="130" cy="21" r="2.5" fill="#F59E0B" />
       </svg>
     );
   }
-  if (motif === "timeseries") {
+  if (motif === "marl") {
     return (
-      <svg viewBox="0 0 180 56" className="h-12 w-36 overflow-visible shrink-0">
-        <path
-          d="M4 36 L22 30 L38 40 L54 18 L70 44 L86 12 L104 34 L122 24 L142 29 L160 16 L176 22"
-          fill="none"
-          stroke="#F59E0B"
-          strokeWidth="2"
-          strokeLinejoin="round"
-        />
+      <svg viewBox="0 0 160 56" className="h-12 w-32 overflow-visible shrink-0">
+        <line x1="28" y1="16" x2="82" y2="42" stroke="#F59E0B" strokeWidth="1.6" strokeDasharray="4 3" />
+        <line x1="82" y1="42" x2="134" y2="18" stroke="#38BDF8" strokeWidth="1.6" strokeDasharray="4 3" />
+        <line x1="28" y1="16" x2="134" y2="18" stroke="#34D399" strokeWidth="1.4" strokeOpacity="0.6" />
+        <circle cx="28" cy="16" r="6" fill="#F59E0B" />
+        <circle cx="82" cy="42" r="6" fill="#38BDF8" />
+        <circle cx="134" cy="18" r="6" fill="#34D399" />
       </svg>
     );
   }
   return (
-    <svg viewBox="0 0 180 56" className="h-12 w-36 overflow-visible shrink-0">
-      <polygon points="8,44 172,10 172,24 8,52" fill="rgba(56, 189, 248, 0.16)" />
-      <line x1="8" y1="48" x2="172" y2="17" stroke="#38BDF8" strokeWidth="2" />
+    <svg viewBox="0 0 160 56" className="h-12 w-32 overflow-visible shrink-0">
+      <line x1="6" y1="26" x2="154" y2="26" stroke="#34D399" strokeWidth="1.8" strokeDasharray="4 3" />
+      <path
+        d="M6 34 L26 28 L44 32 L64 23 L84 29 L104 27 L126 31 L154 28"
+        fill="none"
+        stroke="#F59E0B"
+        strokeWidth="2.1"
+        strokeLinejoin="round"
+      />
     </svg>
   );
 }
@@ -74,15 +79,14 @@ export function ProjectsShowcase({ projects, githubProfileUrl }: ProjectsShowcas
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10">
           <div className="space-y-2 max-w-2xl">
             <p className="font-mono-tabular text-xs uppercase tracking-[0.18em] text-amber-500">
-              02 · Empirical Studies & Projects
+              02 · Research & Empirical Projects
             </p>
             <h2 className="text-3xl sm:text-4xl font-semibold tracking-tight">
-              Applied statistics &{" "}
-              <span className="font-serif-display italic font-normal text-[var(--text-secondary)]">reproducible code</span>
+              Models tested against{" "}
+              <span className="font-serif-display italic font-normal text-[var(--text-secondary)]">strong baselines</span>
             </h2>
             <p className="text-sm sm:text-base text-[var(--text-secondary)]">
-              Click any project card to inspect the data pipeline, statistical tests, and findings, or open the source
-              repository and compiled PDF directly.
+              Click any card to read the problem formulation, statistical pipeline, and empirical conclusions.
             </p>
           </div>
 
@@ -127,7 +131,9 @@ export function ProjectsShowcase({ projects, githubProfileUrl }: ProjectsShowcas
                   transition={{ duration: 0.25 }}
                   onClick={() => setSelectedProject(project)}
                   className={`group rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)]/90 p-6 sm:p-7 hover:border-[var(--border-strong)] transition-colors cursor-pointer ${
-                    isFeatured ? "md:col-span-2 grid grid-cols-1 lg:grid-cols-12 gap-7 items-center" : "flex flex-col justify-between gap-6"
+                    isFeatured
+                      ? "md:col-span-2 grid grid-cols-1 lg:grid-cols-12 gap-7 items-center"
+                      : "flex flex-col justify-between gap-6"
                   }`}
                 >
                   <div className={isFeatured ? "lg:col-span-7 space-y-5" : "space-y-4"}>
@@ -153,16 +159,31 @@ export function ProjectsShowcase({ projects, githubProfileUrl }: ProjectsShowcas
                       <p className="text-sm text-[var(--text-secondary)] leading-relaxed mt-3">{project.summary}</p>
                     </div>
 
-                    <div className="grid grid-cols-3 gap-2.5 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)]/55 p-3.5">
-                      {project.metrics.map((metric) => (
-                        <div key={metric.label}>
-                          <div className="text-[10px] text-[var(--text-muted)] truncate">{metric.label}</div>
-                          <div className="font-mono-tabular text-xs sm:text-sm font-semibold text-[var(--text-primary)] mt-0.5">
-                            {metric.value}
+                    {!isFeatured && (
+                      <div className="grid grid-cols-3 gap-2.5 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)]/55 p-3.5">
+                        {project.metrics.map((metric) => (
+                          <div key={metric.label}>
+                            <div className="text-[10px] text-[var(--text-muted)] truncate">{metric.label}</div>
+                            <div className="font-mono-tabular text-xs sm:text-sm font-semibold text-[var(--text-primary)] mt-0.5">
+                              {metric.value}
+                            </div>
                           </div>
-                        </div>
-                      ))}
-                    </div>
+                        ))}
+                      </div>
+                    )}
+
+                    {isFeatured && (
+                      <div className="grid grid-cols-3 gap-2.5 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)]/55 p-3.5">
+                        {project.metrics.map((metric) => (
+                          <div key={metric.label}>
+                            <div className="text-[10px] text-[var(--text-muted)] truncate">{metric.label}</div>
+                            <div className="font-mono-tabular text-xs sm:text-sm font-semibold text-[var(--text-primary)] mt-0.5">
+                              {metric.value}
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
 
                     <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
                       <div className="flex flex-wrap gap-1.5">
@@ -198,11 +219,11 @@ export function ProjectsShowcase({ projects, githubProfileUrl }: ProjectsShowcas
                             className="inline-flex items-center gap-1.5 rounded-xl bg-amber-500 px-3 py-1.5 text-xs font-semibold text-slate-950 hover:bg-amber-400 transition-colors"
                           >
                             <FileText className="h-3.5 w-3.5" />
-                            <span>{project.reportUrl.endsWith(".pdf") ? "PDF Report" : "Open Docs"}</span>
+                            <span>PDF Report</span>
                           </a>
                         )}
                         <span className="inline-flex items-center gap-1 text-xs font-medium text-amber-500 pl-1">
-                          <span>Methodology</span>
+                          <span>Details</span>
                           <ArrowUpRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                         </span>
                       </div>
@@ -230,32 +251,20 @@ export function ProjectsShowcase({ projects, githubProfileUrl }: ProjectsShowcas
               );
             })}
           </AnimatePresence>
-
-          <div className="rounded-3xl border border-dashed border-[var(--border-strong)] bg-[var(--bg-elevated)]/50 p-6 sm:p-7 flex flex-col justify-between gap-6">
-            <div className="space-y-3">
-              <p className="font-mono-tabular text-[11px] uppercase tracking-wider text-sky-400">
-                Ongoing M.Sc. Coursework · Università di Padova
-              </p>
-              <h3 className="text-xl font-semibold tracking-tight">More R & Python Analyses on GitHub</h3>
-              <p className="text-sm text-[var(--text-secondary)] leading-relaxed">
-                New statistical modeling notebooks, multivariate studies, and graduate projects are published on GitHub
-                as they wrap up.
-              </p>
-            </div>
-            <div>
-              <a
-                href={githubProfileUrl}
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex items-center gap-2 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-4 py-2.5 text-xs font-semibold text-[var(--text-primary)] hover:border-amber-500/70 transition-colors"
-              >
-                <Github className="h-4 w-4 text-amber-500" />
-                <span>Follow @StefanoLibrizzi on GitHub</span>
-                <ExternalLink className="h-3.5 w-3.5 opacity-70" />
-              </a>
-            </div>
-          </div>
         </motion.div>
+
+        <div className="mt-6 flex justify-end">
+          <a
+            href={githubProfileUrl}
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex items-center gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-4 py-2 text-xs font-medium text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)] transition-colors"
+          >
+            <Github className="h-3.5 w-3.5 text-amber-500" />
+            <span>More repositories on github.com/StefanoLibrizzi</span>
+            <ExternalLink className="h-3 w-3 opacity-70" />
+          </a>
+        </div>
       </div>
 
       <AnimatePresence>
@@ -366,7 +375,7 @@ export function ProjectsShowcase({ projects, githubProfileUrl }: ProjectsShowcas
                       className="inline-flex items-center gap-1.5 rounded-xl bg-amber-500 px-4 py-2 text-xs font-semibold text-slate-950 hover:bg-amber-400 transition-colors"
                     >
                       <FileText className="h-3.5 w-3.5" />
-                      <span>{selectedProject.reportUrl.endsWith(".pdf") ? "Full PDF Report" : "API Docs"}</span>
+                      <span>Full PDF Report</span>
                       <ExternalLink className="h-3.5 w-3.5" />
                     </a>
                   )}

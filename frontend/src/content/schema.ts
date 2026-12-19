@@ -1,9 +1,10 @@
 export type ProjectCategory =
   | "Multivariate Analysis"
-  | "Bayesian & Simulation"
-  | "Statistical Modeling";
+  | "Machine Learning & UQ"
+  | "Reinforcement Learning"
+  | "Quantitative Backtesting";
 
-export type ChartMotif = "ternary" | "posterior" | "timeseries" | "regression";
+export type ChartMotif = "ternary" | "conformal" | "marl" | "backtest";
 
 export interface ProjectMetric {
   label: string
@@ -36,15 +37,15 @@ export interface EducationEntry {
   institution: string
   location: string
   period: string
+  badge?: string
   focus: string
   highlights: string[]
 }
 
-export interface CourseItem {
-  code: string
-  title: string
-  domain: "Multivariate" | "Inference" | "Modeling" | "Computation"
-  topics: string[]
+export interface LanguageItem {
+  language: string
+  proficiency: string
+  detail?: string
 }
 
 export interface SkillGroup {
@@ -74,12 +75,13 @@ export interface PortfolioData {
   heroLead: string
   location: string
   email: string
+  internshipWindow: string
   internshipBanner: string
   heroStats: HeroStat[]
   researchInterests: string[]
   projects: ProjectItem[]
   education: EducationEntry[]
-  coursework: CourseItem[]
+  languages: LanguageItem[]
   skills: SkillGroup[]
   socials: SocialLink[]
 }

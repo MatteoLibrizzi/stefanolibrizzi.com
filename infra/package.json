@@ -7,8 +7,8 @@
     "synth": "./cdk.sh synth",
     "synth:ci": "CDK_OFFLINE_SYNTH=1 npx --no-install cdk synth",
     "diff": "./cdk.sh diff --method=template",
-    "deploy": "./cdk.sh deploy",
-    "destroy": "./cdk.sh destroy"
+    "deploy": "./cdk.sh deploy StefanoPortfolio",
+    "destroy": "./cdk.sh destroy StefanoPortfolio --force && ./cdk.sh destroy StefanoPortfolioCert --force"
   },
   "devDependencies": {
     "@types/node": "^22.15.3",

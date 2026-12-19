@@ -19,16 +19,17 @@ const githubRepo = process.env.GITHUB_REPO ?? "MatteoLibrizzi/stefanolibrizzi.co
 const region = process.env.CDK_DEFAULT_REGION ?? "eu-west-2";
 const domainName = process.env.CUSTOM_DOMAIN_NAME || undefined;
 const hostedZoneId = process.env.HOSTED_ZONE_ID || undefined;
+const hostedZoneName = process.env.HOSTED_ZONE_NAME || domainName;
 const certificateArn = process.env.ACM_CERTIFICATE_ARN || undefined;
 
 const app = new App();
 
-if (domainName && hostedZoneId) {
+if (domainName && hostedZoneId && hostedZoneName) {
   // CloudFront requires custom-domain ACM certificates to live in us-east-1.
   new CertificateStack(
     app,
     "StefanoPortfolioCert",
-    { domainName, hostedZoneId },
+    { domainName, hostedZoneId, hostedZoneName },
     {
       env: { account: expectedAccount, region: "us-east-1" },
       synthesizer: new LegacyStackSynthesizer(),
@@ -47,6 +48,7 @@ new PortfolioStack(
     domainName,
     certificateArn,
     hostedZoneId,
+    hostedZoneName,
     budgetAlertEmail: process.env.BUDGET_ALERT_EMAIL || undefined,
   },
   {

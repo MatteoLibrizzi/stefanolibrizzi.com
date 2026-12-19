@@ -6,6 +6,7 @@ import { Construct } from "constructs";
 export interface CertificateSettings {
   domainName: string
   hostedZoneId: string
+  hostedZoneName: string
 }
 
 export class CertificateStack extends Stack {
@@ -14,12 +15,13 @@ export class CertificateStack extends Stack {
 
     const zone = route53.HostedZone.fromHostedZoneAttributes(this, "HostedZone", {
       hostedZoneId: settings.hostedZoneId,
-      zoneName: settings.domainName,
+      zoneName: settings.hostedZoneName,
     });
 
+    const isApexDomain = settings.domainName === settings.hostedZoneName;
     const certificate = new acm.Certificate(this, "SiteCertificate", {
       domainName: settings.domainName,
-      subjectAlternativeNames: [`www.${settings.domainName}`],
+      subjectAlternativeNames: isApexDomain ? [`www.${settings.domainName}`] : undefined,
       validation: acm.CertificateValidation.fromDns(zone),
     });
 

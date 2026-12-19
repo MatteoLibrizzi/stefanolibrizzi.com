@@ -19,6 +19,7 @@ export interface PortfolioSettings {
   domainName?: string
   certificateArn?: string
   hostedZoneId?: string
+  hostedZoneName?: string
   budgetAlertEmail?: string
 }
 
@@ -178,11 +179,19 @@ export class PortfolioStack extends Stack {
     });
 
     const hasCustomDomain = Boolean(settings.domainName && settings.certificateArn);
+    const zoneName = settings.hostedZoneName ?? settings.domainName;
+    const isApexDomain = Boolean(settings.domainName && zoneName && settings.domainName === zoneName);
+    const customHostnames = hasCustomDomain
+      ? isApexDomain
+        ? [settings.domainName!, `www.${settings.domainName!}`]
+        : [settings.domainName!]
+      : undefined;
+
     const distribution = new cloudfront.Distribution(this, "PortfolioDistribution", {
       comment: "Stefano Librizzi Portfolio & API",
       priceClass: cloudfront.PriceClass.PRICE_CLASS_100,
       httpVersion: cloudfront.HttpVersion.HTTP2_AND_3,
-      domainNames: hasCustomDomain ? [settings.domainName!, `www.${settings.domainName!}`] : undefined,
+      domainNames: customHostnames,
       certificate: hasCustomDomain
         ? acm.Certificate.fromCertificateArn(this, "CustomDomainCert", settings.certificateArn!)
         : undefined,
@@ -210,19 +219,17 @@ export class PortfolioStack extends Stack {
       },
     });
 
-    if (hasCustomDomain && settings.hostedZoneId) {
+    if (hasCustomDomain && settings.hostedZoneId && zoneName && customHostnames) {
       const zone = route53.HostedZone.fromHostedZoneAttributes(this, "PortfolioHostedZone", {
         hostedZoneId: settings.hostedZoneId,
-        zoneName: settings.domainName!,
+        zoneName,
       });
       const cfTarget = route53.RecordTarget.fromAlias(new targets.CloudFrontTarget(distribution));
-      for (const [suffix, host] of [
-        ["Apex", settings.domainName!],
-        ["Www", `www.${settings.domainName!}`],
-      ] as const) {
+      customHostnames.forEach((host, idx) => {
+        const suffix = idx === 0 ? "Primary" : `Alt${idx}`;
         new route53.ARecord(this, `AliasA${suffix}`, { zone, recordName: host, target: cfTarget });
         new route53.AaaaRecord(this, `AliasAaaa${suffix}`, { zone, recordName: host, target: cfTarget });
-      }
+      });
     }
 
     const oidcProviderArn =
@@ -406,7 +413,10 @@ export class PortfolioStack extends Stack {
 
     Tags.of(this).add("project", "stefano-portfolio");
 
-    new CfnOutput(this, "WebsiteUrl", { value: `https://${distribution.distributionDomainName}` });
+    new CfnOutput(this, "WebsiteUrl", {
+      value: hasCustomDomain ? `https://${settings.domainName}` : `https://${distribution.distributionDomainName}`,
+    });
+    new CfnOutput(this, "CloudFrontUrl", { value: `https://${distribution.distributionDomainName}` });
     new CfnOutput(this, "CloudFrontDistributionId", { value: distribution.distributionId });
     new CfnOutput(this, "SiteBucketName", { value: siteBucket.bucketName });
     new CfnOutput(this, "ApiFunctionName", { value: apiFunction.functionName });

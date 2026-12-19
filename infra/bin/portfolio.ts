@@ -15,7 +15,9 @@ if (!offlineSynth && activeAccount !== expectedAccount) {
   );
 }
 
-const githubRepo = process.env.GITHUB_REPO ?? "MatteoLibrizzi/stefanolibrizzi.com";
+// Repositories created since July 2026 emit immutable @owner_id and @repo_id OIDC subject claims.
+const githubOidcSubPrefix =
+  process.env.GITHUB_OIDC_SUB_PREFIX ?? "repo:MatteoLibrizzi@48219013/stefanolibrizzi.com@1503123727";
 const region = process.env.CDK_DEFAULT_REGION ?? "eu-west-2";
 const domainName = process.env.CUSTOM_DOMAIN_NAME || undefined;
 const hostedZoneId = process.env.HOSTED_ZONE_ID || undefined;
@@ -42,7 +44,7 @@ new PortfolioStack(
   app,
   "StefanoPortfolio",
   {
-    githubRepo,
+    githubOidcSubPrefix,
     approvalEnvironmentName: "cdk-approval",
     existingGithubOidcProviderArn: process.env.EXISTING_GITHUB_OIDC_ARN || undefined,
     domainName,

@@ -13,7 +13,7 @@ import * as s3 from "aws-cdk-lib/aws-s3";
 import { Construct } from "constructs";
 
 export interface PortfolioSettings {
-  githubRepo: string
+  githubOidcSubPrefix: string
   approvalEnvironmentName: string
   existingGithubOidcProviderArn?: string
   domainName?: string
@@ -247,7 +247,7 @@ export class PortfolioStack extends Stack {
         {
           StringEquals: {
             "token.actions.githubusercontent.com:aud": "sts.amazonaws.com",
-            "token.actions.githubusercontent.com:sub": `repo:${settings.githubRepo}:ref:refs/heads/main`,
+            "token.actions.githubusercontent.com:sub": `${settings.githubOidcSubPrefix}:ref:refs/heads/main`,
           },
         },
         "sts:AssumeRoleWithWebIdentity",
@@ -288,7 +288,7 @@ export class PortfolioStack extends Stack {
             "token.actions.githubusercontent.com:aud": "sts.amazonaws.com",
           },
           StringLike: {
-            "token.actions.githubusercontent.com:sub": `repo:${settings.githubRepo}:*`,
+            "token.actions.githubusercontent.com:sub": `${settings.githubOidcSubPrefix}:*`,
           },
         },
         "sts:AssumeRoleWithWebIdentity",
@@ -317,7 +317,7 @@ export class PortfolioStack extends Stack {
         {
           StringEquals: {
             "token.actions.githubusercontent.com:aud": "sts.amazonaws.com",
-            "token.actions.githubusercontent.com:sub": `repo:${settings.githubRepo}:environment:${settings.approvalEnvironmentName}`,
+            "token.actions.githubusercontent.com:sub": `${settings.githubOidcSubPrefix}:environment:${settings.approvalEnvironmentName}`,
           },
         },
         "sts:AssumeRoleWithWebIdentity",

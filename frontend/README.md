@@ -19,8 +19,8 @@ frontend/
 │   ├── simulations/
 │   │   └── distributions.ts      # Pure probability PDFs, CLT samplers, local Beta-Binomial engine
 │   ├── components/
-│   │   ├── layout/Navbar.tsx     # Scroll progress bar, active section pill, API badge, theme toggle
-│   │   ├── hero/                 # HeroSection.tsx + pointer-reactive StochasticCanvas.tsx
+│   │   ├── layout/Navbar.tsx     # Scroll progress bar, desktop pill nav, mobile menu sheet, theme toggle
+│   │   ├── hero/                 # HeroSection.tsx + desktop StochasticCanvas.tsx + mobile MobileSignalDeck.tsx
 │   │   ├── lab/                  # StatisticalLab.tsx, BayesianApiLab.tsx, CltPlayground.tsx
 │   │   ├── projects/             # Filterable ProjectsShowcase.tsx + deep-dive modal
 │   │   ├── trajectory/           # AcademicSection.tsx (education, stack, languages)

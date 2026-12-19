@@ -100,11 +100,11 @@ export function CltPlayground() {
   }, [means, population, sampleSize]);
 
   const svgWidth = 680;
-  const svgHeight = 270;
-  const padLeft = 36;
+  const svgHeight = 275;
+  const padLeft = 28;
   const padRight = 18;
   const padTop = 18;
-  const padBottom = 32;
+  const padBottom = 34;
   const plotW = svgWidth - padLeft - padRight;
   const plotH = svgHeight - padTop - padBottom;
 
@@ -120,116 +120,25 @@ export function CltPlayground() {
     .join(" ");
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-      <div className="lg:col-span-4 space-y-5">
-        <div>
-          <label className="block text-xs font-medium uppercase tracking-wider text-[var(--text-muted)] mb-2">
-            Parent Population Distribution
-          </label>
-          <div className="grid grid-cols-1 gap-2">
-            {(Object.keys(POPULATIONS) as PopulationId[]).map((id) => {
-              const spec = POPULATIONS[id];
-              const selected = id === popId;
-              return (
-                <button
-                  key={id}
-                  type="button"
-                  onClick={() => setPopId(id)}
-                  className={`text-left rounded-xl border px-3.5 py-2.5 transition-colors cursor-pointer ${
-                    selected
-                      ? "border-amber-500/70 bg-amber-500/10 text-[var(--text-primary)]"
-                      : "border-[var(--border-subtle)] bg-[var(--bg-subtle)]/60 text-[var(--text-secondary)] hover:border-[var(--border-strong)]"
-                  }`}
-                >
-                  <div className="text-xs font-semibold">{spec.name}</div>
-                  <div className="font-mono-tabular text-[11px] text-[var(--text-muted)] mt-0.5">{spec.formula}</div>
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
-        <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)]/60 p-4 space-y-2">
-          <div className="flex items-center justify-between text-xs">
-            <span className="text-[var(--text-secondary)] font-medium">Observations per mean (n)</span>
-            <span className="font-mono-tabular font-semibold text-amber-500">n = {sampleSize}</span>
-          </div>
-          <input
-            type="range"
-            min={1}
-            max={40}
-            value={sampleSize}
-            onChange={(e) => setSampleSize(Number(e.target.value))}
-            className="w-full accent-amber-500 cursor-pointer"
-          />
-          <div className="flex justify-between font-mono-tabular text-[10px] text-[var(--text-muted)]">
-            <span>n=1 (Raw parent)</span>
-            <span>n=15</span>
-            <span>n=40 (Tight Gaussian)</span>
-          </div>
-        </div>
-
-        <div className="flex flex-wrap gap-2">
-          <button
-            type="button"
-            onClick={() => drawSamples(1)}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-3 py-2 text-xs font-medium hover:bg-[var(--bg-subtle)] cursor-pointer"
-          >
-            <Plus className="h-3.5 w-3.5 text-amber-500" />
-            <span>+1 Mean</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => drawSamples(100)}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-3 py-2 text-xs font-medium hover:bg-[var(--bg-subtle)] cursor-pointer"
-          >
-            <Plus className="h-3.5 w-3.5 text-sky-400" />
-            <span>+100 Means</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => setStreaming((s) => !s)}
-            className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold cursor-pointer transition-colors ${
-              streaming
-                ? "bg-amber-500 text-slate-950"
-                : "border border-amber-500/60 bg-amber-500/15 text-amber-500 hover:bg-amber-500/25"
-            }`}
-          >
-            {streaming ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
-            <span>{streaming ? "Pause Stream" : "Stream"}</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              setStreaming(false);
-              setMeans([]);
-            }}
-            aria-label="Reset samples"
-            className="inline-flex items-center justify-center rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-2.5 py-2 text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer"
-          >
-            <RotateCcw className="h-3.5 w-3.5" />
-          </button>
-        </div>
-      </div>
-
-      <div className="lg:col-span-8 flex flex-col justify-between rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-primary)]/70 p-4 sm:p-5">
+    <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6">
+      <div className="order-1 lg:order-2 lg:col-span-8 min-w-0 flex flex-col justify-between rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-primary)]/70 p-3.5 sm:p-5">
         <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
-          <div className="flex flex-wrap items-center gap-4 text-xs">
+          <div className="flex flex-wrap items-center gap-3 sm:gap-4 text-xs">
             <span className="inline-flex items-center gap-1.5 text-[var(--text-secondary)]">
               <span className="h-2.5 w-2.5 rounded-xs bg-sky-400/75 inline-block" />
-              Empirical X̄ₙ ({means.length} draws)
+              Empirical X̄ₙ ({means.length})
             </span>
             <span className="inline-flex items-center gap-1.5 text-[var(--text-secondary)]">
-              <span className="h-0.5 w-4 bg-amber-500 inline-block" />
-              CLT Asymptotic N(μ, σ²/n)
+              <span className="h-0.5 w-3.5 bg-amber-500 inline-block" />
+              CLT N(μ, σ²/n)
             </span>
             <span className="inline-flex items-center gap-1.5 text-[var(--text-muted)]">
-              <span className="h-0.5 w-4 border-t border-dashed border-[var(--text-muted)] inline-block" />
+              <span className="h-0.5 w-3.5 border-t border-dashed border-[var(--text-muted)] inline-block" />
               Parent f(x)
             </span>
           </div>
-          <span className="font-mono-tabular text-[11px] text-[var(--text-muted)]">
-            Client-side 60fps simulation
+          <span className="hidden sm:inline font-mono-tabular text-[11px] text-[var(--text-muted)]">
+            Client-side simulation
           </span>
         </div>
 
@@ -245,7 +154,7 @@ export function CltPlayground() {
           {chartData.densities.map((density, i) => {
             const x0 = chartData.minX + i * chartData.width;
             const barX = toSvgX(x0);
-            const barW = Math.max(2, (plotW / BIN_COUNT) - 2);
+            const barW = Math.max(2, plotW / BIN_COUNT - 2);
             const barY = toSvgY(density);
             const barH = Math.max(0, padTop + plotH - barY);
             return (
@@ -263,28 +172,70 @@ export function CltPlayground() {
               />
             );
           })}
-          <path d={popPath} fill="none" stroke="currentColor" strokeOpacity={0.35} strokeWidth={1.4} strokeDasharray="4 4" />
-          <path d={normalPath} fill="none" stroke="#F59E0B" strokeWidth={2.4} />
-          <text x={padLeft} y={svgHeight - 8} className="fill-[var(--text-muted)] font-mono-tabular text-[10px]">
+          <path d={popPath} fill="none" stroke="currentColor" strokeOpacity={0.35} strokeWidth={1.5} strokeDasharray="4 4" />
+          <path d={normalPath} fill="none" stroke="#F59E0B" strokeWidth={2.5} />
+          <text x={padLeft} y={svgHeight - 6} className="fill-[var(--text-muted)] font-mono-tabular text-[13px] sm:text-[11px]">
             {chartData.minX.toFixed(1)}
           </text>
           <text
             x={toSvgX(population.mean)}
-            y={svgHeight - 8}
+            y={svgHeight - 6}
             textAnchor="middle"
-            className="fill-amber-500 font-mono-tabular text-[10px]"
+            className="fill-amber-500 font-mono-tabular text-[13px] sm:text-[11px]"
           >
             μ = {population.mean.toFixed(2)}
           </text>
           <text
             x={svgWidth - padRight}
-            y={svgHeight - 8}
+            y={svgHeight - 6}
             textAnchor="end"
-            className="fill-[var(--text-muted)] font-mono-tabular text-[10px]"
+            className="fill-[var(--text-muted)] font-mono-tabular text-[13px] sm:text-[11px]"
           >
             {chartData.maxX.toFixed(1)}
           </text>
         </svg>
+
+        <div className="mt-3 flex flex-wrap gap-2">
+          <button
+            type="button"
+            onClick={() => drawSamples(1)}
+            className="inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-3 py-2 text-xs font-medium hover:bg-[var(--bg-subtle)] cursor-pointer"
+          >
+            <Plus className="h-3.5 w-3.5 text-amber-500" />
+            <span>+1 Mean</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => drawSamples(100)}
+            className="inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-3 py-2 text-xs font-medium hover:bg-[var(--bg-subtle)] cursor-pointer"
+          >
+            <Plus className="h-3.5 w-3.5 text-sky-400" />
+            <span>+100 Means</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setStreaming((s) => !s)}
+            className={`inline-flex min-h-10 items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold cursor-pointer transition-colors ${
+              streaming
+                ? "bg-amber-500 text-slate-950"
+                : "border border-amber-500/60 bg-amber-500/15 text-amber-500 hover:bg-amber-500/25"
+            }`}
+          >
+            {streaming ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
+            <span>{streaming ? "Pause" : "Stream"}</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setStreaming(false);
+              setMeans([]);
+            }}
+            aria-label="Reset samples"
+            className="inline-flex min-h-10 min-w-10 items-center justify-center rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-2.5 py-2 text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer"
+          >
+            <RotateCcw className="h-3.5 w-3.5" />
+          </button>
+        </div>
 
         <div className="mt-4 grid grid-cols-2 sm:grid-cols-4 gap-3 pt-3 border-t border-[var(--border-subtle)]">
           <div>
@@ -302,6 +253,55 @@ export function CltPlayground() {
           <div>
             <div className="text-[11px] text-[var(--text-muted)]">Theoretical σ / √n</div>
             <div className="font-mono-tabular text-sm font-semibold text-amber-500">{chartData.theoreticalStd.toFixed(3)}</div>
+          </div>
+        </div>
+      </div>
+
+      <div className="order-2 lg:order-1 lg:col-span-4 min-w-0 space-y-4">
+        <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)]/60 p-4 space-y-2">
+          <div className="flex items-center justify-between text-xs">
+            <span className="text-[var(--text-secondary)] font-medium">Observations per mean (n)</span>
+            <span className="font-mono-tabular font-semibold text-amber-500">n = {sampleSize}</span>
+          </div>
+          <input
+            type="range"
+            min={1}
+            max={40}
+            value={sampleSize}
+            onChange={(e) => setSampleSize(Number(e.target.value))}
+            className="w-full accent-amber-500 cursor-pointer"
+          />
+          <div className="flex justify-between font-mono-tabular text-[10px] text-[var(--text-muted)]">
+            <span>n=1 (Parent)</span>
+            <span>n=15</span>
+            <span>n=40 (Gaussian)</span>
+          </div>
+        </div>
+
+        <div>
+          <label className="block text-xs font-medium uppercase tracking-wider text-[var(--text-muted)] mb-2">
+            Parent Population Distribution
+          </label>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-2">
+            {(Object.keys(POPULATIONS) as PopulationId[]).map((id) => {
+              const spec = POPULATIONS[id];
+              const selected = id === popId;
+              return (
+                <button
+                  key={id}
+                  type="button"
+                  onClick={() => setPopId(id)}
+                  className={`min-h-12 text-left rounded-xl border px-3.5 py-2.5 transition-colors cursor-pointer ${
+                    selected
+                      ? "border-amber-500/70 bg-amber-500/10 text-[var(--text-primary)]"
+                      : "border-[var(--border-subtle)] bg-[var(--bg-subtle)]/60 text-[var(--text-secondary)] hover:border-[var(--border-strong)]"
+                  }`}
+                >
+                  <div className="text-xs font-semibold">{spec.name}</div>
+                  <div className="font-mono-tabular text-[11px] text-[var(--text-muted)] mt-0.5">{spec.formula}</div>
+                </button>
+              );
+            })}
           </div>
         </div>
       </div>

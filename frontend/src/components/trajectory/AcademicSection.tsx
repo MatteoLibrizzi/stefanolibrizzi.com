@@ -8,7 +8,7 @@ interface AcademicSectionProps {
 
 export function AcademicSection({ data }: AcademicSectionProps) {
   return (
-    <section id="trajectory" className="py-16 sm:py-24">
+    <section id="trajectory" className="scroll-mt-20 py-16 sm:py-24">
       <div className="mx-auto max-w-6xl px-4 sm:px-6 space-y-12">
         <div className="space-y-2 max-w-2xl">
           <p className="font-mono-tabular text-xs uppercase tracking-[0.18em] text-amber-500">
@@ -25,7 +25,7 @@ export function AcademicSection({ data }: AcademicSectionProps) {
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-          <div className="lg:col-span-7 space-y-4">
+          <div className="lg:col-span-7 min-w-0 space-y-4">
             {data.education.map((entry, idx) => (
               <motion.div
                 key={`${entry.institution}-${entry.degree}`}
@@ -70,7 +70,7 @@ export function AcademicSection({ data }: AcademicSectionProps) {
             ))}
           </div>
 
-          <div className="lg:col-span-5 space-y-6">
+          <div className="lg:col-span-5 min-w-0 space-y-6">
             <div className="rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)]/90 p-6 space-y-4">
               <div className="flex items-center gap-2 text-xs font-mono-tabular uppercase tracking-wider text-[var(--text-muted)]">
                 <Layers className="h-3.5 w-3.5 text-emerald-400" />

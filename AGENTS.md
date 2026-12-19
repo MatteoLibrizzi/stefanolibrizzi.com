@@ -21,6 +21,7 @@ Read this file completely before modifying code in this repository. This reposit
 - **`frontend/src/simulations/` and `frontend/src/components/lab/`**:
   - Keep pure mathematical and probability calculations in `frontend/src/simulations/`.
   - Keep typed HTTP calls in `frontend/src/api/client.ts` and `frontend/src/api/types.ts`, matching Pydantic schemas in `backend/app/schemas/`.
+  - Preserve separate desktop vs mobile animations: `HeroSection.tsx` mounts `StochasticCanvas.tsx` only on `(min-width: 768px) and (hover: hover)` and mounts touch-native `MobileSignalDeck.tsx` on mobile/touch viewports so phone scrolling and battery stay smooth.
 - **`backend/app/` (FastAPI Service)**:
   - `schemas/`: Pydantic v2 request and response contracts with explicit bounds (`ge`, `le`, `max_length`) so public inputs cannot exhaust CPU or memory.
   - `services/`: Pure statistical or machine learning domain logic, decoupled from HTTP concerns.

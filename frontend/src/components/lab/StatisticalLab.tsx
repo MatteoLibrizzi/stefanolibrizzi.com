@@ -10,9 +10,9 @@ export function StatisticalLab() {
   const [activeTab, setActiveTab] = useState<LabTab>("bayesian");
 
   return (
-    <section id="lab" className="py-16 sm:py-24">
+    <section id="lab" className="scroll-mt-20 py-12 sm:py-24">
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-8">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-5 sm:gap-6 mb-6 sm:mb-8">
           <div className="space-y-2 max-w-2xl">
             <p className="font-mono-tabular text-xs uppercase tracking-[0.18em] text-amber-500">
               01 · Interactive Laboratory
@@ -27,7 +27,7 @@ export function StatisticalLab() {
             </p>
           </div>
 
-          <div className="inline-flex rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-1.5 self-start">
+          <div className="w-full sm:w-auto grid grid-cols-2 sm:inline-flex rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-1.5">
             {[
               { id: "bayesian" as const, label: "Bayesian A/B API", icon: Cpu },
               { id: "clt" as const, label: "Limit Theorem Sim", icon: Sigma },
@@ -39,7 +39,7 @@ export function StatisticalLab() {
                   key={tab.id}
                   type="button"
                   onClick={() => setActiveTab(tab.id)}
-                  className={`relative inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold transition-colors cursor-pointer ${
+                  className={`relative min-h-11 inline-flex items-center justify-center gap-1.5 sm:gap-2 rounded-xl px-3 sm:px-4 py-2 text-xs font-semibold transition-colors cursor-pointer ${
                     selected ? "text-[var(--text-primary)]" : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                   }`}
                 >
@@ -50,15 +50,15 @@ export function StatisticalLab() {
                       className="absolute inset-0 rounded-xl bg-[var(--bg-subtle)] border border-[var(--border-strong)]"
                     />
                   )}
-                  <Icon className="relative z-10 h-3.5 w-3.5 text-amber-500" />
-                  <span className="relative z-10">{tab.label}</span>
+                  <Icon className="relative z-10 h-3.5 w-3.5 text-amber-500 shrink-0" />
+                  <span className="relative z-10 truncate">{tab.label}</span>
                 </button>
               );
             })}
           </div>
         </div>
 
-        <div className="rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)]/90 p-5 sm:p-7 shadow-sm">
+        <div className="rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)]/90 p-4 sm:p-7 shadow-sm">
           <AnimatePresence mode="wait">
             <motion.div
               key={activeTab}

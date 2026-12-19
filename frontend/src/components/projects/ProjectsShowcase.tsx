@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { ArrowUpRight, ExternalLink, FileText, Github, X } from "lucide-react";
 import type { ChartMotif, ProjectCategory, ProjectItem } from "../../content/schema";
@@ -11,7 +11,7 @@ interface ProjectsShowcaseProps {
 function MotifGraphic({ motif }: { motif: ChartMotif }) {
   if (motif === "ternary") {
     return (
-      <svg viewBox="0 0 120 64" className="h-12 w-28 overflow-visible shrink-0">
+      <svg viewBox="0 0 120 64" className="h-11 w-24 sm:h-12 sm:w-28 overflow-visible shrink-0">
         <polygon points="60,6 16,58 104,58" fill="none" stroke="currentColor" strokeOpacity="0.28" strokeWidth="1.5" />
         <circle cx="58" cy="27" r="6" fill="rgba(248, 113, 113, 0.72)" />
         <circle cx="51" cy="40" r="6.5" fill="rgba(52, 211, 153, 0.72)" />
@@ -21,7 +21,7 @@ function MotifGraphic({ motif }: { motif: ChartMotif }) {
   }
   if (motif === "conformal") {
     return (
-      <svg viewBox="0 0 160 56" className="h-12 w-32 overflow-visible shrink-0">
+      <svg viewBox="0 0 160 56" className="h-11 w-28 sm:h-12 sm:w-32 overflow-visible shrink-0">
         <path
           d="M8 42 C42 38, 84 14, 152 10 L152 28 C84 30, 42 48, 8 52 Z"
           fill="rgba(56, 189, 248, 0.2)"
@@ -35,7 +35,7 @@ function MotifGraphic({ motif }: { motif: ChartMotif }) {
   }
   if (motif === "marl") {
     return (
-      <svg viewBox="0 0 160 56" className="h-12 w-32 overflow-visible shrink-0">
+      <svg viewBox="0 0 160 56" className="h-11 w-28 sm:h-12 sm:w-32 overflow-visible shrink-0">
         <line x1="28" y1="16" x2="82" y2="42" stroke="#F59E0B" strokeWidth="1.6" strokeDasharray="4 3" />
         <line x1="82" y1="42" x2="134" y2="18" stroke="#38BDF8" strokeWidth="1.6" strokeDasharray="4 3" />
         <line x1="28" y1="16" x2="134" y2="18" stroke="#34D399" strokeWidth="1.4" strokeOpacity="0.6" />
@@ -46,7 +46,7 @@ function MotifGraphic({ motif }: { motif: ChartMotif }) {
     );
   }
   return (
-    <svg viewBox="0 0 160 56" className="h-12 w-32 overflow-visible shrink-0">
+    <svg viewBox="0 0 160 56" className="h-11 w-28 sm:h-12 sm:w-32 overflow-visible shrink-0">
       <line x1="6" y1="26" x2="154" y2="26" stroke="#34D399" strokeWidth="1.8" strokeDasharray="4 3" />
       <path
         d="M6 34 L26 28 L44 32 L64 23 L84 29 L104 27 L126 31 L154 28"
@@ -68,15 +68,29 @@ export function ProjectsShowcase({ projects, githubProfileUrl }: ProjectsShowcas
   const [activeCategory, setActiveCategory] = useState<"All" | ProjectCategory>("All");
   const [selectedProject, setSelectedProject] = useState<ProjectItem | null>(null);
 
+  useEffect(() => {
+    if (!selectedProject) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setSelectedProject(null);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [selectedProject]);
+
   const visibleProjects = useMemo(
     () => (activeCategory === "All" ? projects : projects.filter((p) => p.category === activeCategory)),
     [activeCategory, projects],
   );
 
   return (
-    <section id="projects" className="py-16 sm:py-24">
+    <section id="projects" className="scroll-mt-20 py-12 sm:py-24">
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10">
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-5 sm:gap-6 mb-7 sm:mb-10">
           <div className="space-y-2 max-w-2xl">
             <p className="font-mono-tabular text-xs uppercase tracking-[0.18em] text-amber-500">
               02 · Research & Empirical Projects
@@ -86,37 +100,39 @@ export function ProjectsShowcase({ projects, githubProfileUrl }: ProjectsShowcas
               <span className="font-serif-display italic font-normal text-[var(--text-secondary)]">strong baselines</span>
             </h2>
             <p className="text-sm sm:text-base text-[var(--text-secondary)]">
-              Click any card to read the problem formulation, statistical pipeline, and empirical conclusions.
+              Tap any card to read the problem formulation, statistical pipeline, and empirical conclusions.
             </p>
           </div>
 
-          <div className="flex flex-wrap gap-1.5 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-1.5 self-start">
-            {categories.map((category) => {
-              const selected = activeCategory === category;
-              return (
-                <button
-                  key={category}
-                  type="button"
-                  onClick={() => setActiveCategory(category)}
-                  className={`relative rounded-xl px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
-                    selected ? "text-[var(--text-primary)]" : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
-                  }`}
-                >
-                  {selected && (
-                    <motion.span
-                      layoutId="project-filter-pill"
-                      transition={{ type: "spring", stiffness: 380, damping: 32 }}
-                      className="absolute inset-0 rounded-xl bg-[var(--bg-subtle)] border border-[var(--border-strong)]"
-                    />
-                  )}
-                  <span className="relative z-10">{category}</span>
-                </button>
-              );
-            })}
+          <div className="-mx-4 px-4 sm:mx-0 sm:px-0 overflow-x-auto no-scrollbar">
+            <div className="inline-flex sm:flex sm:flex-wrap gap-1.5 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-1.5">
+              {categories.map((category) => {
+                const selected = activeCategory === category;
+                return (
+                  <button
+                    key={category}
+                    type="button"
+                    onClick={() => setActiveCategory(category)}
+                    className={`relative min-h-10 whitespace-nowrap rounded-xl px-3.5 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
+                      selected ? "text-[var(--text-primary)]" : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                    }`}
+                  >
+                    {selected && (
+                      <motion.span
+                        layoutId="project-filter-pill"
+                        transition={{ type: "spring", stiffness: 380, damping: 32 }}
+                        className="absolute inset-0 rounded-xl bg-[var(--bg-subtle)] border border-[var(--border-strong)]"
+                      />
+                    )}
+                    <span className="relative z-10">{category}</span>
+                  </button>
+                );
+              })}
+            </div>
           </div>
         </div>
 
-        <motion.div layout className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <motion.div layout className="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6">
           <AnimatePresence mode="popLayout">
             {visibleProjects.map((project) => {
               const isFeatured = Boolean(project.featured && project.imageUrl);
@@ -125,19 +141,20 @@ export function ProjectsShowcase({ projects, githubProfileUrl }: ProjectsShowcas
                   layout
                   key={project.id}
                   initial={{ opacity: 0, y: 18 }}
-                  animate={{ opacity: 1, y: 0 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.12 }}
                   exit={{ opacity: 0, scale: 0.97 }}
-                  whileHover={{ y: -3 }}
-                  transition={{ duration: 0.25 }}
+                  whileTap={{ scale: 0.99 }}
+                  transition={{ duration: 0.28, ease: "easeOut" }}
                   onClick={() => setSelectedProject(project)}
-                  className={`group rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)]/90 p-6 sm:p-7 hover:border-[var(--border-strong)] transition-colors cursor-pointer ${
+                  className={`group min-w-0 rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)]/90 p-5 sm:p-7 hover:border-[var(--border-strong)] transition-colors cursor-pointer ${
                     isFeatured
-                      ? "md:col-span-2 grid grid-cols-1 lg:grid-cols-12 gap-7 items-center"
-                      : "flex flex-col justify-between gap-6"
+                      ? "md:col-span-2 grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-7 items-center"
+                      : "flex flex-col justify-between gap-5 sm:gap-6"
                   }`}
                 >
-                  <div className={isFeatured ? "lg:col-span-7 space-y-5" : "space-y-4"}>
-                    <div className="flex items-start justify-between gap-4">
+                  <div className={isFeatured ? "lg:col-span-7 min-w-0 space-y-4 sm:space-y-5" : "min-w-0 space-y-4"}>
+                    <div className="flex items-start justify-between gap-3">
                       <div className="space-y-1.5">
                         <div className="flex flex-wrap items-center gap-2 font-mono-tabular text-[11px] text-[var(--text-muted)]">
                           <span className="text-amber-500 font-semibold">{project.year}</span>
@@ -159,33 +176,36 @@ export function ProjectsShowcase({ projects, githubProfileUrl }: ProjectsShowcas
                       <p className="text-sm text-[var(--text-secondary)] leading-relaxed mt-3">{project.summary}</p>
                     </div>
 
-                    {!isFeatured && (
-                      <div className="grid grid-cols-3 gap-2.5 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)]/55 p-3.5">
-                        {project.metrics.map((metric) => (
-                          <div key={metric.label}>
-                            <div className="text-[10px] text-[var(--text-muted)] truncate">{metric.label}</div>
-                            <div className="font-mono-tabular text-xs sm:text-sm font-semibold text-[var(--text-primary)] mt-0.5">
-                              {metric.value}
-                            </div>
-                          </div>
-                        ))}
+                    {isFeatured && project.imageUrl && (
+                      <div className="lg:hidden space-y-1.5">
+                        <div className="rounded-2xl bg-white p-2.5 border border-[var(--border-subtle)] shadow-xs overflow-hidden">
+                          <img
+                            src={project.imageUrl}
+                            alt={project.title}
+                            loading="lazy"
+                            className="w-full h-auto rounded-lg object-contain"
+                          />
+                        </div>
+                        {project.imageCaption && (
+                          <p className="font-mono-tabular text-[10px] text-[var(--text-muted)] px-1">
+                            {project.imageCaption}
+                          </p>
+                        )}
                       </div>
                     )}
 
-                    {isFeatured && (
-                      <div className="grid grid-cols-3 gap-2.5 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)]/55 p-3.5">
-                        {project.metrics.map((metric) => (
-                          <div key={metric.label}>
-                            <div className="text-[10px] text-[var(--text-muted)] truncate">{metric.label}</div>
-                            <div className="font-mono-tabular text-xs sm:text-sm font-semibold text-[var(--text-primary)] mt-0.5">
-                              {metric.value}
-                            </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-2.5 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)]/55 p-3 sm:p-3.5">
+                      {project.metrics.map((metric) => (
+                        <div key={metric.label} className="flex sm:block items-center justify-between gap-2">
+                          <div className="text-[11px] sm:text-[10px] text-[var(--text-muted)]">{metric.label}</div>
+                          <div className="font-mono-tabular text-xs sm:text-sm font-semibold text-[var(--text-primary)] sm:mt-0.5">
+                            {metric.value}
                           </div>
-                        ))}
-                      </div>
-                    )}
+                        </div>
+                      ))}
+                    </div>
 
-                    <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+                    <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center justify-between gap-3 pt-1">
                       <div className="flex flex-wrap gap-1.5">
                         {project.tools.map((tool) => (
                           <span
@@ -197,14 +217,14 @@ export function ProjectsShowcase({ projects, githubProfileUrl }: ProjectsShowcas
                         ))}
                       </div>
 
-                      <div className="flex flex-wrap items-center gap-2">
+                      <div className="flex flex-wrap items-center gap-2 pt-1 sm:pt-0">
                         {project.repoUrl && (
                           <a
                             href={project.repoUrl}
                             target="_blank"
                             rel="noreferrer"
                             onClick={(e) => e.stopPropagation()}
-                            className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-subtle)] px-3 py-1.5 text-xs font-medium text-[var(--text-primary)] hover:border-amber-500/70 transition-colors"
+                            className="inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-subtle)] px-3.5 py-2 text-xs font-medium text-[var(--text-primary)] hover:border-amber-500/70 transition-colors"
                           >
                             <Github className="h-3.5 w-3.5" />
                             <span>GitHub</span>
@@ -216,22 +236,22 @@ export function ProjectsShowcase({ projects, githubProfileUrl }: ProjectsShowcas
                             target="_blank"
                             rel="noreferrer"
                             onClick={(e) => e.stopPropagation()}
-                            className="inline-flex items-center gap-1.5 rounded-xl bg-amber-500 px-3 py-1.5 text-xs font-semibold text-slate-950 hover:bg-amber-400 transition-colors"
+                            className="inline-flex min-h-10 items-center gap-1.5 rounded-xl bg-amber-500 px-3.5 py-2 text-xs font-semibold text-slate-950 hover:bg-amber-400 transition-colors"
                           >
                             <FileText className="h-3.5 w-3.5" />
                             <span>PDF Report</span>
                           </a>
                         )}
-                        <span className="inline-flex items-center gap-1 text-xs font-medium text-amber-500 pl-1">
+                        <span className="inline-flex min-h-10 items-center gap-1 text-xs font-medium text-amber-500 pl-1 ml-auto sm:ml-0">
                           <span>Details</span>
-                          <ArrowUpRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                          <ArrowUpRight className="h-3.5 w-3.5" />
                         </span>
                       </div>
                     </div>
                   </div>
 
                   {isFeatured && project.imageUrl && (
-                    <div className="lg:col-span-5 space-y-2">
+                    <div className="hidden lg:block lg:col-span-5 space-y-2">
                       <div className="rounded-2xl bg-white p-3 border border-[var(--border-subtle)] shadow-xs overflow-hidden">
                         <img
                           src={project.imageUrl}
@@ -253,12 +273,12 @@ export function ProjectsShowcase({ projects, githubProfileUrl }: ProjectsShowcas
           </AnimatePresence>
         </motion.div>
 
-        <div className="mt-6 flex justify-end">
+        <div className="mt-6 flex sm:justify-end">
           <a
             href={githubProfileUrl}
             target="_blank"
             rel="noreferrer"
-            className="inline-flex items-center gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-4 py-2 text-xs font-medium text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)] transition-colors"
+            className="w-full sm:w-auto inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-4 py-2.5 text-xs font-medium text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)] transition-colors"
           >
             <Github className="h-3.5 w-3.5 text-amber-500" />
             <span>More repositories on github.com/StefanoLibrizzi</span>
@@ -274,49 +294,51 @@ export function ProjectsShowcase({ projects, githubProfileUrl }: ProjectsShowcas
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={() => setSelectedProject(null)}
-            className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 backdrop-blur-xs p-4"
+            className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/70 backdrop-blur-xs p-0 sm:p-4"
           >
             <motion.div
-              initial={{ opacity: 0, scale: 0.95, y: 12 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.96, y: 12 }}
-              transition={{ type: "spring", stiffness: 340, damping: 28 }}
+              initial={{ opacity: 0, y: 44 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: 44 }}
+              transition={{ type: "spring", stiffness: 360, damping: 32 }}
               onClick={(e) => e.stopPropagation()}
-              className="w-full max-w-2xl max-h-[88vh] overflow-y-auto rounded-3xl border border-[var(--border-strong)] bg-[var(--bg-elevated)] p-6 sm:p-8 shadow-2xl space-y-6"
+              className="w-full max-w-2xl max-h-[90dvh] overscroll-contain overflow-y-auto rounded-t-3xl sm:rounded-3xl border-t sm:border border-[var(--border-strong)] bg-[var(--bg-elevated)] p-5 sm:p-8 shadow-2xl space-y-5 sm:space-y-6"
             >
+              <div className="sm:hidden h-1.5 w-11 rounded-full bg-[var(--border-strong)] mx-auto -mt-1" />
+
               <div className="flex items-start justify-between gap-4">
                 <div>
                   <p className="font-mono-tabular text-xs text-amber-500">
                     {selectedProject.year} · {selectedProject.category}
                   </p>
-                  <h3 className="text-2xl font-semibold tracking-tight mt-1">{selectedProject.title}</h3>
-                  <p className="text-sm text-[var(--text-muted)] mt-1">{selectedProject.subtitle}</p>
+                  <h3 className="text-xl sm:text-2xl font-semibold tracking-tight mt-1">{selectedProject.title}</h3>
+                  <p className="text-xs sm:text-sm text-[var(--text-muted)] mt-1">{selectedProject.subtitle}</p>
                 </div>
                 <button
                   type="button"
                   onClick={() => setSelectedProject(null)}
                   aria-label="Close modal"
-                  className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)] p-2 text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer"
+                  className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer"
                 >
                   <X className="h-4 w-4" />
                 </button>
               </div>
 
               {selectedProject.imageUrl && (
-                <div className="rounded-2xl bg-white p-3 border border-[var(--border-subtle)]">
+                <div className="rounded-2xl bg-white p-2.5 sm:p-3 border border-[var(--border-subtle)]">
                   <img
                     src={selectedProject.imageUrl}
                     alt={selectedProject.title}
-                    className="w-full max-h-72 object-contain mx-auto rounded-lg"
+                    className="w-full max-h-64 sm:max-h-72 object-contain mx-auto rounded-lg"
                   />
                 </div>
               )}
 
-              <div className="grid grid-cols-3 gap-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)]/70 p-4">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)]/70 p-3.5 sm:p-4">
                 {selectedProject.metrics.map((m) => (
-                  <div key={m.label}>
+                  <div key={m.label} className="flex sm:block items-center justify-between gap-2">
                     <div className="text-xs text-[var(--text-muted)]">{m.label}</div>
-                    <div className="font-mono-tabular text-sm sm:text-base font-semibold text-amber-500 mt-0.5">
+                    <div className="font-mono-tabular text-sm sm:text-base font-semibold text-amber-500 sm:mt-0.5">
                       {m.value}
                     </div>
                   </div>
@@ -344,7 +366,7 @@ export function ProjectsShowcase({ projects, githubProfileUrl }: ProjectsShowcas
                 </div>
               </div>
 
-              <div className="flex flex-wrap items-center justify-between gap-4 pt-4 border-t border-[var(--border-subtle)]">
+              <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center justify-between gap-4 pt-4 pb-2 sm:pb-0 border-t border-[var(--border-subtle)]">
                 <div className="flex flex-wrap gap-1.5">
                   {selectedProject.tools.map((tool) => (
                     <span
@@ -355,13 +377,13 @@ export function ProjectsShowcase({ projects, githubProfileUrl }: ProjectsShowcas
                     </span>
                   ))}
                 </div>
-                <div className="flex flex-wrap gap-2">
+                <div className="grid grid-cols-2 sm:flex gap-2">
                   {selectedProject.repoUrl && (
                     <a
                       href={selectedProject.repoUrl}
                       target="_blank"
                       rel="noreferrer"
-                      className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-subtle)] px-4 py-2 text-xs font-semibold text-[var(--text-primary)] hover:border-amber-500/70 transition-colors"
+                      className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-subtle)] px-4 py-2 text-xs font-semibold text-[var(--text-primary)] hover:border-amber-500/70 transition-colors"
                     >
                       <Github className="h-3.5 w-3.5" />
                       <span>Repository</span>
@@ -372,10 +394,10 @@ export function ProjectsShowcase({ projects, githubProfileUrl }: ProjectsShowcas
                       href={selectedProject.reportUrl}
                       target="_blank"
                       rel="noreferrer"
-                      className="inline-flex items-center gap-1.5 rounded-xl bg-amber-500 px-4 py-2 text-xs font-semibold text-slate-950 hover:bg-amber-400 transition-colors"
+                      className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl bg-amber-500 px-4 py-2 text-xs font-semibold text-slate-950 hover:bg-amber-400 transition-colors"
                     >
                       <FileText className="h-3.5 w-3.5" />
-                      <span>Full PDF Report</span>
+                      <span>PDF Report</span>
                       <ExternalLink className="h-3.5 w-3.5" />
                     </a>
                   )}

@@ -1,5 +1,6 @@
 import { App, LegacyStackSynthesizer } from "aws-cdk-lib";
 import { CertificateStack } from "../lib/certificate-stack";
+import { DnsZoneStack } from "../lib/dns-zone-stack";
 import { PortfolioStack } from "../lib/portfolio-stack";
 
 const offlineSynth = process.env.CDK_OFFLINE_SYNTH === "1";
@@ -24,7 +25,20 @@ const hostedZoneId = process.env.HOSTED_ZONE_ID || undefined;
 const hostedZoneName = process.env.HOSTED_ZONE_NAME || domainName;
 const certificateArn = process.env.ACM_CERTIFICATE_ARN || undefined;
 
+const managedZoneName = process.env.MANAGED_ZONE_NAME ?? "stefanolibrizzi.com";
+
 const app = new App();
+
+new DnsZoneStack(
+  app,
+  "StefanoPortfolioZone",
+  { zoneName: managedZoneName },
+  {
+    env: { account: expectedAccount, region },
+    synthesizer: new LegacyStackSynthesizer(),
+    description: "Route 53 public hosted zone for stefanolibrizzi.com.",
+  },
+);
 
 if (domainName && hostedZoneId && hostedZoneName) {
   // CloudFront requires custom-domain ACM certificates to live in us-east-1.

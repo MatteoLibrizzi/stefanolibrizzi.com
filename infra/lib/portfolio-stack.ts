@@ -305,6 +305,7 @@ export class PortfolioStack extends Stack {
         ],
         resources: [
           `arn:aws:cloudformation:${this.region}:${this.account}:stack/${this.stackName}/*`,
+          `arn:aws:cloudformation:${this.region}:${this.account}:stack/StefanoPortfolioZone/*`,
           `arn:aws:cloudformation:us-east-1:${this.account}:stack/StefanoPortfolioCert/*`,
         ],
       }),
@@ -329,6 +330,7 @@ export class PortfolioStack extends Stack {
         actions: ["cloudformation:*"],
         resources: [
           `arn:aws:cloudformation:${this.region}:${this.account}:stack/${this.stackName}/*`,
+          `arn:aws:cloudformation:${this.region}:${this.account}:stack/StefanoPortfolioZone/*`,
           `arn:aws:cloudformation:us-east-1:${this.account}:stack/StefanoPortfolioCert/*`,
         ],
       }),
@@ -347,6 +349,10 @@ export class PortfolioStack extends Stack {
           "acm:DeleteCertificate",
           "acm:AddTagsToCertificate",
           "route53:GetHostedZone",
+          "route53:CreateHostedZone",
+          "route53:DeleteHostedZone",
+          "route53:ListHostedZones",
+          "route53:ChangeTagsForResource",
           "route53:ChangeResourceRecordSets",
           "route53:GetChange",
           "route53:ListResourceRecordSets",

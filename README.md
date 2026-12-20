@@ -1,7 +1,7 @@
 # Stefano Librizzi · Portfolio & Statistical Lab
 
-Live website: **https://stefano.matteolibrizzi.com**
-Interactive API docs: **https://stefano.matteolibrizzi.com/api/docs**
+Live website: **https://stefanolibrizzi.com**
+Interactive API docs: **https://stefanolibrizzi.com/api/docs**
 
 This repository contains your personal portfolio website, interactive statistical simulations, and a serverless Python 3.12 FastAPI backend hosted on AWS.
 

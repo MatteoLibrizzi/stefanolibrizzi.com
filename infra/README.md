@@ -1,10 +1,11 @@
 # Infrastructure Guide (`infra/`)
 
-AWS CDK (TypeScript) infrastructure defining the serverless hosting, API, TLS certificate, DNS, and GitHub Actions OIDC roles for `stefano.matteolibrizzi.com`.
+AWS CDK (TypeScript) infrastructure defining the serverless hosting, API, TLS certificate, DNS, and GitHub Actions OIDC roles for `stefanolibrizzi.com`.
 
 ## What Lives Here
 
-- `bin/portfolio.ts`: CDK application entrypoint defining two bootstrap-free stacks (`LegacyStackSynthesizer`):
+- `bin/portfolio.ts`: CDK application entrypoint defining three bootstrap-free stacks (`LegacyStackSynthesizer`):
+  - `StefanoPortfolioZone` (`eu-west-2`): Public Route 53 Hosted Zone for `stefanolibrizzi.com` (delegated from GoDaddy).
   - `StefanoPortfolioCert` (`us-east-1`): DNS-validated ACM TLS certificate required by CloudFront.
   - `StefanoPortfolio` (`eu-west-2`): Private S3 bucket + auto-empty custom resource, CloudFront CDN (`PriceClass_100`), SPA viewer-request function, Route 53 Alias records, HTTP API Gateway, `arm64` Python 3.12 Lambda, and GitHub OIDC roles.
 - `lib/portfolio-stack.ts`: Core AWS resources and least-privilege IAM roles.

@@ -1,6 +1,6 @@
 # Agent Instructions for `stefanolibrizzi.com`
 
-Read this file completely before modifying code in this repository. This repository powers Stefano Librizzi's live portfolio website, interactive statistical laboratory, and serverless Python API at `https://stefano.matteolibrizzi.com`.
+Read this file completely before modifying code in this repository. This repository powers Stefano Librizzi's live portfolio website, interactive statistical laboratory, and serverless Python API at `https://stefanolibrizzi.com`.
 
 ## 1. System Architecture and Request Routing
 

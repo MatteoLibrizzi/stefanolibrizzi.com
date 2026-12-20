@@ -13,13 +13,13 @@ export class CertificateStack extends Stack {
   constructor(scope: Construct, id: string, settings: CertificateSettings, props?: StackProps) {
     super(scope, id, props);
 
-    const zone = route53.HostedZone.fromHostedZoneAttributes(this, "HostedZone", {
+    const zone = route53.HostedZone.fromHostedZoneAttributes(this, "PrimaryHostedZone", {
       hostedZoneId: settings.hostedZoneId,
       zoneName: settings.hostedZoneName,
     });
 
     const isApexDomain = settings.domainName === settings.hostedZoneName;
-    const certificate = new acm.Certificate(this, "SiteCertificate", {
+    const certificate = new acm.Certificate(this, "ApexSiteCertificate", {
       domainName: settings.domainName,
       subjectAlternativeNames: isApexDomain ? [`www.${settings.domainName}`] : undefined,
       validation: acm.CertificateValidation.fromDns(zone),

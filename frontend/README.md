@@ -15,14 +15,12 @@ frontend/
 │   │   └── portfolio.ts          # Editable bio, projects, universities, languages, skills, links
 │   ├── api/
 │   │   ├── types.ts              # Frontend mirrors of FastAPI Pydantic schemas
-│   │   └── client.ts             # Relative /api/v1/* fetch client + offline fallback
-│   ├── simulations/
-│   │   ├── distributions.ts      # Pure probability PDFs, CLT samplers, local Beta-Binomial engine
-│   │   └── conjugate.ts          # Normal-Normal and Normal-Inverse-Gamma updates, intervals, contours
+│   │   ├── client.ts             # Relative /api/v1/* fetch client
+│   │   └── useLabQuery.ts        # Debounced, cancellable API query hook for the lab
 │   ├── components/
 │   │   ├── layout/Navbar.tsx     # Scroll progress bar, desktop pill nav, mobile menu sheet, theme toggle
 │   │   ├── hero/                 # HeroSection.tsx + desktop StochasticCanvas.tsx + mobile MobileSignalDeck.tsx
-│   │   ├── lab/                  # StatisticalLab.tsx, BayesianApiLab.tsx, ConjugateLab.tsx, CltPlayground.tsx
+│   │   ├── lab/                  # StatisticalLab.tsx, ConformalLab.tsx, BenchmarkLab.tsx, PowerliftingLab.tsx, controls.tsx
 │   │   ├── projects/             # Filterable ProjectsShowcase.tsx + deep-dive modal
 │   │   ├── trajectory/           # AcademicSection.tsx (education, stack, languages)
 │   │   └── contact/              # FooterSection.tsx (internship banner + contact links)

@@ -10,18 +10,33 @@ backend/
 │   ├── config.py             # Environment settings and compute safety caps
 │   ├── main.py               # FastAPI app factory (/api/docs, /api/openapi.json) + Mangum adapter
 │   ├── schemas/
-│   │   └── stats.py          # Pydantic v2 request/response models with input bounds
+│   │   └── *.py              # Pydantic v2 request/response models with input bounds (conformal, football, powerlifting, stats)
+│   ├── data/                 # Precomputed project results served by the lab (see below)
 │   ├── services/
-│   │   └── inference.py      # Pure statistical algorithms (Bayesian Beta-Binomial, Bootstrap)
+│   │   ├── conformal.py      # Split conformal intervals for the dense and pruned networks
+│   │   ├── football.py       # Paired model vs benchmark scoring and calibration
+│   │   ├── powerlifting.py   # Nearest K-means profile, Goodlift points, percentiles
+│   │   ├── datasets.py       # Cached JSON loader for app/data
+│   │   └── inference.py      # Bootstrap
 │   └── routes/
 │       ├── health.py         # GET /api/v1/health
-│       └── stats.py          # POST /api/v1/stats/bayesian-ab, POST /api/v1/stats/bootstrap
+│       ├── projects.py       # POST conformal/intervals, football/benchmark, powerlifting/profile; GET powerlifting/map
+│       └── stats.py          # POST /api/v1/stats/bootstrap
 ├── lambda_entry.py           # AWS Lambda entrypoint (exposes `handler` from app.main)
 ├── pyproject.toml            # Project metadata and pytest configuration
 ├── requirements.txt          # Pinned runtime dependencies packaged into Lambda
 └── tests/
-    └── test_api.py           # FastAPI route tests + AWS API Gateway v2 Mangum event test
+    ├── test_api.py           # FastAPI route tests + AWS API Gateway v2 Mangum event test
+    └── test_projects.py      # Tests for the three project endpoints
 ```
+
+## Data Files (`app/data/`)
+
+Models are trained offline, so Lambda only loads their results:
+
+- `conformal.json`: calibration and test predictions of a dense network and one with 90% of weights pruned, both retrained from the code and mask in `SteTerro/Uncertainty-Quantification-in-Pruned-Neural-Networks`. Data: UCI CASP protein dataset (CC BY 4.0).
+- `football.json`: draw forecast scores summed by league and season, 2019/20 to 2025/26. No single match or price is included. Source: football-data.co.uk.
+- `powerlifting.json`: K-means centroids, group summaries, and counts per 1% cell (cells under 20 athletes are dropped). National raw meets, 2021-01-01 to 2025-10-25. Source: OpenPowerlifting (openpowerlifting.org).
 
 ## Local Development & Testing
 

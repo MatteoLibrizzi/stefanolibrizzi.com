@@ -1,11 +1,20 @@
-import type { ApiCallResult, BayesianABRequest, BayesianABResponse, HealthResponse } from "./types";
-import { evaluateLocalBayesianAB } from "../simulations/distributions";
+import type {
+  ApiCallResult,
+  BenchmarkRequest,
+  BenchmarkResponse,
+  ConformalRequest,
+  ConformalResponse,
+  HealthResponse,
+  LifterRequest,
+  LifterResponse,
+  ProfileMapResponse,
+} from "./types";
 
 async function fetchJson<T>(
   path: string,
   init?: RequestInit,
   timeoutMs = 4500,
-): Promise<{ data: T; durationMs: number }> {
+): Promise<ApiCallResult<T>> {
   const controller = new AbortController();
   const externalSignal = init?.signal;
   const onExternalAbort = () => controller.abort();
@@ -45,24 +54,21 @@ export async function checkApiHealth(): Promise<HealthResponse | null> {
   }
 }
 
-export async function runBayesianAB(
-  payload: BayesianABRequest,
-  signal?: AbortSignal,
-): Promise<ApiCallResult<BayesianABResponse>> {
-  try {
-    const { data, durationMs } = await fetchJson<BayesianABResponse>("/api/v1/stats/bayesian-ab", {
-      method: "POST",
-      body: JSON.stringify(payload),
-      signal,
-    });
-    return { data, durationMs, source: "live-api" };
-  } catch (err) {
-    // Propagate caller-initiated cancellations so superseded slider moves do not flicker to offline mode.
-    if (signal?.aborted || (err instanceof DOMException && err.name === "AbortError" && signal?.aborted)) {
-      throw err;
-    }
-    const started = performance.now();
-    const data = evaluateLocalBayesianAB(payload);
-    return { data, durationMs: Math.max(1, Math.round(performance.now() - started)), source: "local-fallback" };
-  }
+// Allows for a Lambda cold start on the first request.
+const LAB_TIMEOUT_MS = 10_000;
+
+function postJson<T>(path: string, payload: unknown, signal: AbortSignal): Promise<ApiCallResult<T>> {
+  return fetchJson<T>(path, { method: "POST", body: JSON.stringify(payload), signal }, LAB_TIMEOUT_MS);
 }
+
+export const runConformal = (payload: ConformalRequest, signal: AbortSignal) =>
+  postJson<ConformalResponse>("/api/v1/conformal/intervals", payload, signal);
+
+export const runBenchmark = (payload: BenchmarkRequest, signal: AbortSignal) =>
+  postJson<BenchmarkResponse>("/api/v1/football/benchmark", payload, signal);
+
+export const classifyLifter = (payload: LifterRequest, signal: AbortSignal) =>
+  postJson<LifterResponse>("/api/v1/powerlifting/profile", payload, signal);
+
+export const fetchProfileMap = (_payload: null, signal: AbortSignal) =>
+  fetchJson<ProfileMapResponse>("/api/v1/powerlifting/map", { signal }, LAB_TIMEOUT_MS);

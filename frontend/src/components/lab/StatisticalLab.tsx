@@ -1,14 +1,14 @@
 import { useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { ChartSpline, Cpu, Sigma } from "lucide-react";
-import { CltPlayground } from "./CltPlayground";
-import { BayesianApiLab } from "./BayesianApiLab";
-import { ConjugateLab } from "./ConjugateLab";
+import { Dumbbell, Scale, Target } from "lucide-react";
+import { BenchmarkLab } from "./BenchmarkLab";
+import { ConformalLab } from "./ConformalLab";
+import { PowerliftingLab } from "./PowerliftingLab";
 
-type LabTab = "bayesian" | "conjugate" | "clt";
+type LabTab = "conformal" | "football" | "powerlifting";
 
 export function StatisticalLab() {
-  const [activeTab, setActiveTab] = useState<LabTab>("bayesian");
+  const [activeTab, setActiveTab] = useState<LabTab>("conformal");
 
   return (
     <section id="lab" className="scroll-mt-20 py-12 sm:py-24">
@@ -19,20 +19,20 @@ export function StatisticalLab() {
               01 · Interactive Laboratory
             </p>
             <h2 className="text-3xl sm:text-4xl font-semibold tracking-tight">
-              Probability you can{" "}
+              Results you can{" "}
               <span className="font-serif-display italic font-normal text-[var(--text-secondary)]">interrogate</span>
             </h2>
             <p className="text-sm sm:text-base text-[var(--text-secondary)]">
-              Explore live Beta-Binomial posteriors computed by the Python FastAPI backend, update Normal-Normal and
-              Normal-Inverse-Gamma priors with data, or stream sample means to watch the Central Limit Theorem converge.
+              Three of my projects, running live on a Python API. Test whether prediction intervals survive neural network
+              pruning, check a football model against the market, or find your own powerlifting profile.
             </p>
           </div>
 
           <div className="w-full sm:w-auto shrink-0 grid grid-cols-3 sm:inline-flex self-start lg:self-auto rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-1.5">
             {[
-              { id: "bayesian" as const, label: "Bayesian A/B API", icon: Cpu },
-              { id: "conjugate" as const, label: "Conjugate Priors", icon: ChartSpline },
-              { id: "clt" as const, label: "Limit Theorem Sim", icon: Sigma },
+              { id: "conformal" as const, label: "Conformal Intervals", icon: Target },
+              { id: "football" as const, label: "Beat the Benchmark", icon: Scale },
+              { id: "powerlifting" as const, label: "Lifter Profile", icon: Dumbbell },
             ].map((tab) => {
               const Icon = tab.icon;
               const selected = activeTab === tab.id;
@@ -69,9 +69,9 @@ export function StatisticalLab() {
               exit={{ opacity: 0, y: -10 }}
               transition={{ duration: 0.22 }}
             >
-              {activeTab === "bayesian" && <BayesianApiLab />}
-              {activeTab === "conjugate" && <ConjugateLab />}
-              {activeTab === "clt" && <CltPlayground />}
+              {activeTab === "conformal" && <ConformalLab />}
+              {activeTab === "football" && <BenchmarkLab />}
+              {activeTab === "powerlifting" && <PowerliftingLab />}
             </motion.div>
           </AnimatePresence>
         </div>

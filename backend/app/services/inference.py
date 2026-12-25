@@ -2,24 +2,7 @@ import math
 import random
 import statistics
 
-from app.schemas.stats import (
-    BayesianABRequest,
-    BayesianABResponse,
-    BootstrapRequest,
-    BootstrapResponse,
-    DensityPoint,
-    HistogramBin,
-    VariantPosteriorSummary,
-)
-
-
-def _beta_pdf(x: float, alpha: float, beta: float) -> float:
-    if x <= 0.0 or x >= 1.0:
-        return 0.0
-    # Evaluate in log-space so large trial counts do not overflow gamma(alpha + beta).
-    log_norm = math.lgamma(alpha + beta) - math.lgamma(alpha) - math.lgamma(beta)
-    log_density = log_norm + (alpha - 1.0) * math.log(x) + (beta - 1.0) * math.log(1.0 - x)
-    return math.exp(log_density)
+from app.schemas.stats import BootstrapRequest, BootstrapResponse, HistogramBin
 
 
 def _quantile(sorted_values: list[float], q: float) -> float:
@@ -32,79 +15,6 @@ def _quantile(sorted_values: list[float], q: float) -> float:
         return sorted_values[lower]
     weight = pos - lower
     return sorted_values[lower] * (1.0 - weight) + sorted_values[upper] * weight
-
-
-def evaluate_bayesian_ab(req: BayesianABRequest) -> BayesianABResponse:
-    alpha_a = req.prior_alpha + req.successes_a
-    beta_a = req.prior_beta + (req.trials_a - req.successes_a)
-    alpha_b = req.prior_alpha + req.successes_b
-    beta_b = req.prior_beta + (req.trials_b - req.successes_b)
-
-    rng = random.Random(req.seed)
-    draws_a = [rng.betavariate(alpha_a, beta_a) for _ in range(req.draws)]
-    draws_b = [rng.betavariate(alpha_b, beta_b) for _ in range(req.draws)]
-
-    wins_b = 0
-    lifts: list[float] = []
-    diffs: list[float] = []
-    loss_sum = 0.0
-
-    for theta_a, theta_b in zip(draws_a, draws_b):
-        diff = theta_b - theta_a
-        diffs.append(diff)
-        if diff > 0.0:
-            wins_b += 1
-        else:
-            loss_sum += -diff
-        if theta_a > 1e-9:
-            lifts.append(diff / theta_a)
-
-    sorted_a = sorted(draws_a)
-    sorted_b = sorted(draws_b)
-    sorted_diffs = sorted(diffs)
-
-    # Center the density grid around the active posterior range so extreme rates near 0 or 1 stay smooth.
-    raw_low = min(sorted_a[0], sorted_b[0])
-    raw_high = max(sorted_a[-1], sorted_b[-1])
-    span = max(0.015, raw_high - raw_low)
-    pad = max(0.015, span * 0.35)
-    grid_min = max(0.0005, raw_low - pad)
-    grid_max = min(0.9995, raw_high + pad)
-
-    steps = 160
-    step_size = (grid_max - grid_min) / (steps - 1)
-    density_grid = [
-        DensityPoint(
-            x=round(grid_min + i * step_size, 5),
-            prior=round(_beta_pdf(grid_min + i * step_size, req.prior_alpha, req.prior_beta), 4),
-            posterior_a=round(_beta_pdf(grid_min + i * step_size, alpha_a, beta_a), 4),
-            posterior_b=round(_beta_pdf(grid_min + i * step_size, alpha_b, beta_b), 4),
-        )
-        for i in range(steps)
-    ]
-
-    return BayesianABResponse(
-        prob_b_beats_a=round(wins_b / req.draws, 5),
-        expected_relative_lift=round(sum(lifts) / len(lifts), 5) if lifts else 0.0,
-        expected_loss_choosing_b=round(loss_sum / req.draws, 6),
-        diff_ci_low=round(_quantile(sorted_diffs, 0.025), 5),
-        diff_ci_high=round(_quantile(sorted_diffs, 0.975), 5),
-        variant_a=VariantPosteriorSummary(
-            alpha=alpha_a,
-            beta=beta_a,
-            mean=round(alpha_a / (alpha_a + beta_a), 5),
-            ci_low=round(_quantile(sorted_a, 0.025), 5),
-            ci_high=round(_quantile(sorted_a, 0.975), 5),
-        ),
-        variant_b=VariantPosteriorSummary(
-            alpha=alpha_b,
-            beta=beta_b,
-            mean=round(alpha_b / (alpha_b + beta_b), 5),
-            ci_low=round(_quantile(sorted_b, 0.025), 5),
-            ci_high=round(_quantile(sorted_b, 0.975), 5),
-        ),
-        density_grid=density_grid,
-    )
 
 
 def _compute_statistic(values: list[float], kind: str) -> float:

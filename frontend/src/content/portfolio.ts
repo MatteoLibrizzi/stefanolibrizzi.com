@@ -9,7 +9,7 @@ export const portfolio: PortfolioData = {
   availabilityBadge: "Seeking Summer 2027 Internship (Jul - Oct 2027) · NL · IE · LU · BE · ES",
   heroHeadline: "I check whether models really beat the benchmark.",
   heroLead:
-    "My own football prediction model, backtested across 36,700 matches, failed to beat the benchmark, so I did not deploy it. I am an M.Sc. Statistical Sciences student at Università di Padova (110/110 B.Sc. from Palermo, incoming Erasmus+ at Ghent University) working on conformal uncertainty for pruned neural networks and multi-agent reinforcement learning under communication delays.",
+    "My own model for predicting football draws, tested out of sample on 10,040 matches, failed to beat the benchmark, so I did not deploy it. I am an M.Sc. Statistical Sciences student at Università di Padova (110/110 B.Sc. from Palermo, incoming Erasmus+ at Ghent University) working on conformal uncertainty for pruned neural networks and multi-agent reinforcement learning under communication delays.",
   location: "Padua, Veneto, Italy",
   email: "stefano.librizzi@gmail.com",
   internshipWindow: "Available July - October 2027",
@@ -47,7 +47,7 @@ export const portfolio: PortfolioData = {
       methodology:
         "Deduplicated post-2020 raw SBD athletes to peak Goodlift performances, transformed Squat, Bench Press, and Deadlift into compositional percentages (medians: 35.6% SQ, 22.3% BP, 42.0% DL), segmented standardized shares via K-Means (K = 3, combining Elbow WSS diagnostics with sport structure) in ggtern ternary space, mapped national specialization across 37 countries (90% coverage) using Chi-squared testing and FactoMineR Correspondence Analysis, and tested Goodlift differences via one-way ANOVA followed by sex-stratified density decomposition.",
       outcome:
-        "Identified three distinct structural clusters (Squatters, Benchers, Deadlifters), uncovered clear geographical schools (Central/Northern Europe & Russia toward Benchers, Latin America toward Deadlifters, UK/Netherlands/New Zealand toward Squatters), and proved that the Bencher cluster's higher unadjusted Goodlift score (ANOVA p < 2e-16) is a confounding artifact of >90% male cluster membership. Controlling for sex equalizes Squatters and Benchers while Deadlifters score lower in both groups.",
+        "Identified three distinct structural clusters (Squatters, Benchers, Deadlifters), uncovered clear geographical schools (Central/Northern Europe & Russia toward Benchers, Latin America toward Squatters, UK/Netherlands/New Zealand toward Deadlifters), and proved that the Bencher cluster's higher unadjusted Goodlift score (ANOVA p < 2e-16) is a confounding artifact of >90% male cluster membership. Controlling for sex equalizes Squatters and Benchers while Deadlifters score lower in both groups.",
       metrics: [
         { label: "Archetypes (K-Means)", value: "3 (Sq · Bp · Dl)" },
         { label: "CA Coverage", value: "37 Countries (90%)" },
@@ -106,22 +106,22 @@ export const portfolio: PortfolioData = {
     },
     {
       id: "football-benchmark-backtest",
-      title: "Football Match Prediction Model & 36,700-Match Benchmark Audit",
+      title: "Football Draw Prediction Model & 10,040-Match Benchmark Audit",
       subtitle: "Rigorous walk-forward backtesting and the discipline to withhold non-beating models",
       category: "Quantitative Backtesting",
       year: "2025",
       status: "Empirical Backtest Audit",
       motif: "backtest",
       summary:
-        "Engineered a probabilistic football match outcome pipeline and evaluated it strictly out-of-sample across 36,700 historical matches against strong baseline benchmarks.",
+        "Engineered a pipeline that forecasts the probability of a draw from about 36,700 historical matches, and evaluated it strictly out-of-sample on 10,040 of them against market-implied probabilities.",
       problem:
         "In noisy sports and financial domains, apparent in-sample accuracy and loose cross-validation routinely mask models that lose to calibrated baselines out of sample.",
       methodology:
-        "Built leakage-free chronological feature pipelines in Python (pandas, scikit-learn) and scored sequential match predictions against benchmark probabilities across 36,700 games.",
+        "Built leakage-free chronological feature pipelines in Python (pandas, scikit-learn) and scored season-by-season draw forecasts against benchmark probabilities on 10,040 unseen games (2019/20 - 2025/26).",
       outcome:
         "Out-of-sample evaluation showed the candidate model did not reliably beat the benchmark after accounting for baseline skill, leading to the deliberate decision not to deploy it.",
       metrics: [
-        { label: "Backtest Horizon", value: "36,700 Matches" },
+        { label: "Out-of-Sample Test", value: "10,040 Matches" },
         { label: "Validation", value: "Out-of-Sample" },
         { label: "Decision", value: "No-Deploy (Benchmark Held)" },
       ],

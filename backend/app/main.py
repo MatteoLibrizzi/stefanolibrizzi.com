@@ -4,6 +4,7 @@ from mangum import Mangum
 
 from app.config import load_settings
 from app.routes.health import router as health_router
+from app.routes.projects import router as projects_router
 from app.routes.stats import router as stats_router
 
 
@@ -25,6 +26,7 @@ def create_app() -> FastAPI:
             allow_headers=["Content-Type", "Authorization"],
         )
     application.include_router(health_router, prefix="/api/v1")
+    application.include_router(projects_router, prefix="/api/v1")
     application.include_router(stats_router, prefix="/api/v1")
     return application
 

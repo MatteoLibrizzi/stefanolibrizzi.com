@@ -28,10 +28,10 @@ const SLIDES: SlideMeta[] = [
   },
   {
     id: "backtest",
-    shortLabel: "36.7k Audit",
+    shortLabel: "10k Audit",
     badge: "Out-of-Sample Benchmark Gate",
-    caption: "Walk-forward evaluation across 36,700 matches held back a non-beating model",
-    stat: "n = 36,700 · Benchmark Held",
+    caption: "Walk-forward evaluation on 10,040 unseen matches held back a non-beating model",
+    stat: "n = 10,040 · Benchmark Held",
   },
 ];
 
@@ -184,7 +184,7 @@ function BacktestVisual() {
         t = 0
       </text>
       <text x="284" y="160" textAnchor="end" className="fill-[var(--text-muted)] font-mono-tabular text-[10px]">
-        36,700 matches
+        10,040 matches
       </text>
     </svg>
   );
